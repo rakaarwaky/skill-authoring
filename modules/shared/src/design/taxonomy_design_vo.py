@@ -69,11 +69,9 @@ class IssueType(str, Enum):
     REFERENCE_NOT_LINKED = "reference-not-linked"
     # ── Body-shape and frontmatter rules ──────────────────────────────
     MISSING_TITLE_HEADING = "missing-title-heading"
-    MISSING_RULES_HEADING = "missing-rules-heading"
     MISSING_ROUTING_HEADING = "missing-routing-heading"
     DUPLICATE_TITLE_HEADING = "duplicate-title-heading"
     UNEXPECTED_HEADING = "unexpected-heading"
-    RULES_TABLE_MISSING = "rules-table-missing"
     ROUTING_TABLE_MISSING = "routing-table-missing"
     MISSING_INTRO_PARAGRAPH = "missing-intro-paragraph"
     MISSING_WHEN_TO_USE = "missing-when-to-use"
@@ -103,11 +101,9 @@ RULE_IDS: Final = {
     "when-to-use-present": IssueType.MISSING_WHEN_TO_USE,
     "argument-hint-present": IssueType.MISSING_ARGUMENT_HINT,
     "title-heading": IssueType.MISSING_TITLE_HEADING,
-    "rules-heading": IssueType.MISSING_RULES_HEADING,
     "routing-heading": IssueType.MISSING_ROUTING_HEADING,
     "duplicate-title-heading": IssueType.DUPLICATE_TITLE_HEADING,
     "unexpected-heading": IssueType.UNEXPECTED_HEADING,
-    "rules-table": IssueType.RULES_TABLE_MISSING,
     "routing-table": IssueType.ROUTING_TABLE_MISSING,
     "intro-paragraph": IssueType.MISSING_INTRO_PARAGRAPH,
     "forbidden-deep-heading": IssueType.FORBIDDEN_DEEP_HEADING,
@@ -142,9 +138,6 @@ ISSUE_MESSAGES: Final = {
     IssueType.EMPTY_CATEGORY: "Category has no skills.",
     IssueType.REFERENCE_NOT_LINKED: "Unlinked reference file(s): {paths}",
     IssueType.MISSING_TITLE_HEADING: "SKILL.md must start with a '# <Skill Name>' heading.",
-    IssueType.MISSING_RULES_HEADING: (
-        "SKILL.md must contain an exactly-matching '## Rules' H2 heading."
-    ),
     IssueType.MISSING_ROUTING_HEADING: (
         "SKILL.md must contain an exactly-matching '## Routing' H2 heading."
     ),
@@ -155,11 +148,8 @@ ISSUE_MESSAGES: Final = {
     ),
     IssueType.UNEXPECTED_HEADING: (
         "SKILL.md contains unexpected heading(s) not in the template set: "
-        "{headings}. Allowed H2 headings are '## Rules' and '## Routing' only. "
-        "Rename matching headings to '## Rules' or '## Routing', or remove the rest."
-    ),
-    IssueType.RULES_TABLE_MISSING: (
-        "SKILL.md '## Rules' section must contain a table with header '| ID | Rule | Check |'."
+        "{headings}. Allowed H2 headings are '## Routing' only. "
+        "Rename matching headings to '## Routing', or remove the rest."
     ),
     IssueType.ROUTING_TABLE_MISSING: (
         "SKILL.md '## Routing' section must contain a table with header '| Scenario | File | Purpose |'."
@@ -174,9 +164,9 @@ ISSUE_MESSAGES: Final = {
     ),
     IssueType.FORBIDDEN_DEEP_HEADING: (
         "SKILL.md contains forbidden heading(s) deeper than H2: {headings}. "
-        "Only '# <Skill Name>' (H1), '## Rules', and '## Routing' (H2) are allowed. "
-        "Remove these deep headings, or fold their content into ## Rules or ## Routing. "
-        "Do not demote them to ## — only ## Rules and ## Routing are allowed H2 headings."
+        "Only '# <Skill Name>' (H1) and '## Routing' (H2) are allowed. "
+        "Remove these deep headings, or fold their content into ## Routing. "
+        "Do not demote them to ## — only ## Routing is an allowed H2 heading."
     ),
 }
 

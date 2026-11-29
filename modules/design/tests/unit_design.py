@@ -22,10 +22,6 @@ _VALID_SKILL_MD = (
     "---\n\n"
     "# My Skill\n\n"
     "You run this skill.\n\n"
-    "## Rules\n\n"
-    "| ID | Rule | Check |\n"
-    "|----|------|-------|\n"
-    "| R1 | x | y |\n\n"
     "## Routing\n\n"
     "| Scenario | File | Purpose |\n"
     "|------|------|---------|\n"
@@ -211,11 +207,9 @@ def test_linter_passes_valid_shape() -> None:
             if it.name
             in (
                 "MISSING_TITLE_HEADING",
-                "MISSING_RULES_HEADING",
                 "MISSING_ROUTING_HEADING",
                 "DUPLICATE_TITLE_HEADING",
                 "UNEXPECTED_HEADING",
-                "RULES_TABLE_MISSING",
                 "ROUTING_TABLE_MISSING",
                 "MISSING_INTRO_PARAGRAPH",
                 "MISSING_WHEN_TO_USE",
@@ -243,7 +237,6 @@ def test_linter_flags_unexpected_heading() -> None:
         ]
         assert len(unexpected_issues) == 1
         assert "## Notes" in unexpected_issues[0].message
-        assert IssueType.MISSING_RULES_HEADING.value not in issue_types
         assert IssueType.MISSING_ROUTING_HEADING.value not in issue_types
         assert IssueType.DUPLICATE_TITLE_HEADING.value not in issue_types
 
@@ -275,26 +268,22 @@ def test_linter_lowercase_headings_pass() -> None:
     from shared.src.design.taxonomy_design_vo import IssueType
 
     with tempfile.TemporaryDirectory() as tmp:
-        text = _VALID_SKILL_MD.replace("## Rules", "## rules").replace(
-            "## Routing", "## routing"
-        )
+        text = _VALID_SKILL_MD.replace("## Routing", "## routing")
         report = _lint_body(tmp, text)
         issue_types = {issue.type for issue in report.issues}
-        assert IssueType.MISSING_RULES_HEADING.value not in issue_types
         assert IssueType.MISSING_ROUTING_HEADING.value not in issue_types
         assert IssueType.UNEXPECTED_HEADING.value not in issue_types
 
 
 def test_linter_fuzzy_heading_rejected() -> None:
-    """UT-DESIGN-010: ## Global Rules is not a fuzzy match — it flags both unexpected and missing."""
+    """UT-DESIGN-010: ## Global Routing is not a fuzzy match — it flags unexpected."""
     from shared.src.design.taxonomy_design_vo import IssueType
 
     with tempfile.TemporaryDirectory() as tmp:
-        text = _VALID_SKILL_MD.replace("## Rules", "## Global Rules")
+        text = _VALID_SKILL_MD.replace("## Routing", "## Global Routing")
         report = _lint_body(tmp, text)
         issue_types = {issue.type for issue in report.issues}
         assert IssueType.UNEXPECTED_HEADING.value in issue_types
-        assert IssueType.MISSING_RULES_HEADING.value in issue_types
 
 
 def test_linter_flags_h3_heading() -> None:

@@ -408,7 +408,7 @@ class SkillsLinter(ISkillsLinterProtocol):
 
             # 1. Heading check:
             # Exactly one `# <Skill Name>` H1 heading, then exactly
-            # `## Rules` and `## Routing` as the only allowed H2 headings.
+            # `## Routing` as the only allowed H2 heading.
             h1_lines = [l for l in body_lines if l.startswith("# ")]
             h1_count = len(h1_lines)
             h2_headings: set[str] = set()
@@ -440,16 +440,7 @@ class SkillsLinter(ISkillsLinterProtocol):
                     )
                 )
 
-            allowed_h2 = {"rules", "routing"}
-
-            if "rules" not in h2_headings:
-                issues.append(
-                    Issue(
-                        type=IssueType.MISSING_RULES_HEADING.value,
-                        message=issue_message(IssueType.MISSING_RULES_HEADING),
-                        path=entry.path,
-                    )
-                )
+            allowed_h2 = {"routing"}
 
             if "routing" not in h2_headings:
                 issues.append(
@@ -493,9 +484,7 @@ class SkillsLinter(ISkillsLinterProtocol):
                 )
 
             # 2. Table checks — header row must match exactly.
-            # Rules table: | ID | Rule | Check |
             # Routing table: | Scenario | File | Purpose |
-            has_rules_table = False
             has_routing_table = False
             for i, l in enumerate(body_lines):
                 if not (l.startswith("|") and l.endswith("|")):
@@ -504,21 +493,9 @@ class SkillsLinter(ISkillsLinterProtocol):
                 cells = [c.strip().lower() for c in l.split("|")[1:-1]]
                 if not cells:
                     continue
-                # Rules header: exact match ID + Rule + Check
-                if cells == ["id", "rule", "check"]:
-                    has_rules_table = True
                 # Routing header: exact match Scenario + File + Purpose
                 if cells == ["scenario", "file", "purpose"]:
                     has_routing_table = True
-
-            if not has_rules_table:
-                issues.append(
-                    Issue(
-                        type=IssueType.RULES_TABLE_MISSING.value,
-                        message=issue_message(IssueType.RULES_TABLE_MISSING),
-                        path=entry.path,
-                    )
-                )
 
             if not has_routing_table:
                 issues.append(
