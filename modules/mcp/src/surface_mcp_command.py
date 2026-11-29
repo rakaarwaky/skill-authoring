@@ -10,6 +10,7 @@ The public entry point is ``SkillsMcpAdapter``.
 from __future__ import annotations
 
 from shared.src.common.taxonomy_common_error import SkillsUsageError
+from shared.src.common.utility_common_skills import resolve_lint_root
 from shared.src.design.contract_design_aggregate import ISkillsAggregate
 from shared.src.design.taxonomy_design_request import (
     SkillQuery,
@@ -80,6 +81,10 @@ class SkillsMcpAdapter:
                         "category": {
                             "type": "string",
                             "description": "Filter lint scan by category",
+                        },
+                        "path": {
+                            "type": "string",
+                            "description": "Audit a skill pack at PATH instead of the default pack root",
                         },
                     },
                 },
@@ -396,15 +401,36 @@ class SkillsMcpAdapter:
             )
         query = SkillQuery(args.get("query", args.get("skill", "")))
         flags = self._flags(tool, args)
+        root = None
+        path_arg = args.get("path")
+        if tool == "lint" and path_arg is not None:
+            if path_arg == "":
+                return SkillsResult(
+                    ok=False,
+                    op=op,
+                    exit_code=SkillsExitCode.USAGE_ERROR,
+                    message="lint --path must not be empty",
+                )
+            resolved = resolve_lint_root(path_arg)
+            if resolved is None:
+                return SkillsResult(
+                    ok=False,
+                    op=op,
+                    exit_code=SkillsExitCode.USAGE_ERROR,
+                    message=f"lint --path is not a directory: {path_arg}",
+                )
+            root = resolved
         apply_ = bool(args.get("apply", False))
-        request = SkillsRequest(op=op, query=query, flags=flags, apply=apply_)
+        request = SkillsRequest(op=op, query=query, flags=flags, apply=apply_, root=root)
         return self._aggregate.execute(request)
 
     @staticmethod
     def _flags(tool: str, args: dict) -> dict:
         flags: dict = {}
-        if tool == "lint" and args.get("category"):
-            flags["category"] = args["category"]
+        if tool == "lint":
+            if args.get("category"):
+                flags["category"] = args["category"]
+            return flags
         if tool == "catalog":
             flags["build"] = "1"
             flags["read"] = "1"

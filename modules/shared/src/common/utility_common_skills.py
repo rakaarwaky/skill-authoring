@@ -31,6 +31,7 @@ from shared.src.common.taxonomy_common_error import (
     SkillNotFoundError,
     SkillsUsageError,
 )
+from shared.src.common.taxonomy_common_vo import SkillsRoot
 
 __all__ = [
     "assert_within_root",
@@ -40,6 +41,7 @@ __all__ = [
     "iter_skill_mds",
     "relpath",
     "resolve_skill_dir",
+    "resolve_lint_root",
     "set_field",
     "validate_category_name",
 ]
@@ -168,6 +170,21 @@ def default_pack_root() -> Path:
     no ``SKILL.md`` files, so every verb reported an empty pack.
     """
     return Path.home() / ".agents" / "skills"
+
+
+def resolve_lint_root(path_str: str) -> SkillsRoot | None:
+    """Coerce a ``--path`` string into a ``SkillsRoot`` (Path → resolve → SkillsRoot).
+
+    Returns ``None`` when *path_str* is empty, missing, or not an existing
+    directory, so callers decide the failure signal (CLI: ``SkillsUsageError``;
+    MCP: ``USAGE_ERROR`` result).
+    """
+    if not path_str:
+        return None
+    root = Path(path_str).resolve()
+    if not root.is_dir():
+        return None
+    return SkillsRoot(root)
 
 
 def iter_skill_mds(pack_root: Path) -> list[Path]:

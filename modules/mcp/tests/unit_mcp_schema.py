@@ -57,7 +57,7 @@ REQUIRED_ARGS = {
 PROPERTY_TYPES = {
     "sac_read": {"skill": "string"},
     "sac_export": {"skill": "string"},
-    "sac_lint": {"category": "string"},
+    "sac_lint": {"category": "string", "path": "string"},
     "sac_catalog": {"check": "boolean"},
     "sac_discover": {"query": "string", "limit": "integer"},
     "sac_move": {"skill": "string", "target": "string", "apply": "boolean"},

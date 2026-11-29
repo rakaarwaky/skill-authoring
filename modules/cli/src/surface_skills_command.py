@@ -37,9 +37,11 @@ from __future__ import annotations
 
 import argparse
 import os
+
 import sys
 
 from shared.src.common.taxonomy_common_error import SkillsUsageError
+from shared.src.common.utility_common_skills import resolve_lint_root
 from shared.src.design.contract_design_aggregate import ISkillsAggregate
 from shared.src.design.taxonomy_design_request import (
     SkillQuery,
@@ -261,7 +263,7 @@ def _print_usage() -> None:
         f"{BOLD()}sac export <name>{RESET()}                 Export skill into single Markdown file"
     )
     info(
-        f"{BOLD()}sac lint [--category NAME]{RESET()}        Lint scan all skills (optionally filter by category)"
+        f"{BOLD()}sac lint [--category NAME] [--path PATH]{RESET()}  Lint scan all skills (optionally filter by category)"
     )
     info(
         f"{BOLD()}sac catalog [--build] [--read]{RESET()}    Build and/or print catalog.json"
@@ -418,6 +420,12 @@ def _authoring_parser() -> argparse.ArgumentParser:
         default=None,
         help="Only report issues in category NAME",
     )
+    sub.add_argument(
+        "--path",
+        metavar="PATH",
+        default=None,
+        help="Audit a skill pack at PATH instead of the default pack root",
+    )
 
     sub = subparsers.add_parser("catalog", help="Build and/or read catalog.json")
     sub.add_argument(
@@ -503,9 +511,17 @@ def _build_request(namespace: argparse.Namespace) -> SkillsRequest:
     command = namespace.command
 
     if command == "lint":
+        flags = {"category": namespace.category or ""}
+        root = None
+        if namespace.path is not None and namespace.path != "":
+            resolved = resolve_lint_root(namespace.path)
+            if resolved is None:
+                raise SkillsUsageError(f"lint --path is not a directory: {namespace.path}")
+            root = resolved
         return SkillsRequest(
             op=SkillsOp.LINT,
-            flags={"category": namespace.category or ""},
+            flags=flags,
+            root=root,
         )
 
     if command == "catalog":
