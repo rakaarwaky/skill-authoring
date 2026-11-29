@@ -74,7 +74,7 @@ class SkillsMcpAdapter:
             },
             {
                 "name": "sac_lint",
-                "description": "Lint scan all skills",
+                "description": "Lint scan all skills (optionally audit a pack at PATH)",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
@@ -302,6 +302,8 @@ class SkillsMcpAdapter:
             return self._render_status_records(result.records)
         if result.op == SkillsOp.USAGE:
             return self._render_usage_records(result.records)
+        if result.op == SkillsOp.LINT:
+            return self._render_lint_report(result, args.get("path"))
 
         return result.message or f"{result.op}: exit {result.exit_code}"
 
@@ -339,6 +341,31 @@ class SkillsMcpAdapter:
         if result.content is not None and result.content != "":
             return str(result.content)
         return result.message or f"Skill not found: {name}"
+
+    @staticmethod
+    def _render_lint_report(result: SkillsResult, path_arg: str | None) -> str:
+        """Render a lint result as MCP text (no ANSI codes), 1:1 with CLI."""
+        report = result.lint_report
+        if report is None:
+            return result.message or f"{result.op}: exit {result.exit_code}"
+
+        total = report.unfiltered_issue_count
+        in_scope = report.issue_count
+        where = f" at {path_arg}" if path_arg else ""
+        lines = []
+        if total == 0:
+            lines.append(f"[OK] no lint issues{where}")
+        else:
+            scope_suffix = f" ({in_scope} in scope{where})" if where else ""
+            lines.append(f"[OK] {total} lint issue(s){scope_suffix}:")
+            for issue in report.issues:
+                locator = getattr(issue, "locator", "")
+                message = getattr(issue, "message", "")
+                issue_type = getattr(issue, "type", "")
+                lines.append(f"  - [{issue_type}] {locator}: {message}")
+            for line in report.weed_lines:
+                lines.append(f"  - {line}")
+        return "\n".join(lines)
 
     @staticmethod
     def _render_status_records(records: tuple) -> str:

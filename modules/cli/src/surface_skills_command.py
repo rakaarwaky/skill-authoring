@@ -263,7 +263,7 @@ def _print_usage() -> None:
         f"{BOLD()}sac export <name>{RESET()}                 Export skill into single Markdown file"
     )
     info(
-        f"{BOLD()}sac lint [--category NAME] [--path PATH]{RESET()}  Lint scan all skills (optionally filter by category)"
+        f"{BOLD()}sac lint [--category NAME] [--path PATH]{RESET()}  Lint scan all skills (optionally filter by category or audit a pack at PATH)"
     )
     info(
         f"{BOLD()}sac catalog [--build] [--read]{RESET()}    Build and/or print catalog.json"
