@@ -155,7 +155,7 @@ ISSUE_MESSAGES: Final = {
         "SKILL.md '## Routing' section must contain a table with header '| Scenario | File | Purpose |'."
     ),
     IssueType.MISSING_INTRO_PARAGRAPH: (
-        "SKILL.md must have an explanation paragraph between '# <Skill Name>' and '## Rules'."
+        "SKILL.md must have an explanation paragraph between '# <Skill Name>' and '## Routing'."
     ),
     IssueType.MISSING_WHEN_TO_USE: "SKILL.md frontmatter must contain 'when-to-use:'.",
     IssueType.MISSING_ARGUMENT_HINT: "SKILL.md frontmatter must contain 'argument-hint:'.",
