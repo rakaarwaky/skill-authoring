@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 _MOD_ROOT = Path(__file__).resolve().parent
-_REPO_ROOT = _MOD_ROOT.parents[4]
+_REPO_ROOT = _MOD_ROOT.parents[1]  # modules/ -> skill-authoring -> rakaarwaky -> repo root (/)
 # Add this tree's modules/ dir so root_cli_entry / shared / cli from this
 # tree shadow the root modules/ packages when both paths are on sys.path.
 for _ns in (_MOD_ROOT, _REPO_ROOT):
