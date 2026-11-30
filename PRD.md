@@ -145,7 +145,7 @@ The mcp surface exposes `surface_mcp_command.py` as the command router over the 
 2. The surface router dispatches to the matching aggregate capability.
 3. The result returns to the client over MCP.
 
-### PR-SKILLDESIGN-006: usage (retired observability module)
+### PR-SKILLDESIGN-006: storage
 <!-- Tier P2: observability entry. -->
 
 #### User Stories
@@ -164,7 +164,6 @@ The observability module (`modules/observability`) is retired. The usage capabil
 2. The maintenance agent calls `scan_sessions` (30-day window, `.session/` records, `manifest.json`), then `write_usage` + `fold_used_count_into_usage`.
 3. The scan writes session records and the pack `usage.json` is updated with analytics.
 
-### PR-SKILLDESIGN-007: storage
 <!-- Tier P2: storage entry. -->
 
 #### User Stories

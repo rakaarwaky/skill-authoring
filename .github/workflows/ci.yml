@@ -42,4 +42,4 @@ jobs:
           python-version: "3.12"
       - name: Install deps
         run: pip install pytest
-      - run: python -m pytest
+      - run: python -m pytest -o python_files="test_*.py *_test.py contract_*.py unit_*.py integration_*.py smoke_*.py e2e_*.py acceptance_*.py dogfood_*.py"

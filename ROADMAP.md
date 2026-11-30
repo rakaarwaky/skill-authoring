@@ -46,7 +46,7 @@ The Skill Authoring pack ships three invocation modes — `--create`, `--improve
 | State        | Done                                                          |
 | Backlog      | [BACKLOG.md](modules/skills_design/BACKLOG.md)               |
 
-### PR-SKILLDESIGN-006: observability (retired)
+### PR-SKILLDESIGN-006: storage
 
 | Aspect       | Detail                                                        |
 |--------------|---------------------------------------------------------------|
@@ -55,7 +55,6 @@ The Skill Authoring pack ships three invocation modes — `--create`, `--improve
 | Note         | Capability merged into maintenance (`capabilties_skills_usage.py`); phrases/memory dropped |
 | Backlog      | [BACKLOG.md](modules/skills_design/BACKLOG.md)               |
 
-### PR-SKILLDESIGN-007: storage
 
 | Aspect       | Detail                                                        |
 |--------------|---------------------------------------------------------------|
