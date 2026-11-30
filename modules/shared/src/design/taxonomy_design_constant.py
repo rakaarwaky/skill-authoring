@@ -51,7 +51,7 @@ SUMMARIES: Final = {
     "routing-heading": "SKILL.md carries a `## Routing` heading",
     "duplicate-title-heading": "SKILL.md has exactly one `# <Skill Name>` H1 heading",
     "unexpected-heading": "SKILL.md carries only `## Routing` as H2 headings",
-    "routing-table": "## Routing carries a table with `| Scenario | File | Purpose |` header",
+    "routing-table": "## Routing carries a table with `| Scenario | File | When To Read |` header",
     "intro-paragraph": "SKILL.md contains an explanation paragraph under `# <Skill Name>`",
     "forbidden-deep-heading": "SKILL.md headings must not go deeper than H2 (no ### or below)",
 }

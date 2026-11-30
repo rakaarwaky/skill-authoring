@@ -23,9 +23,9 @@ _VALID_SKILL_MD = (
     "# My Skill\n\n"
     "You run this skill.\n\n"
     "## Routing\n\n"
-    "| Scenario | File | Purpose |\n"
+    "| Scenario | File | When To Read |\n"
     "|------|------|---------|\n"
-    "| 0 | ref.md | purpose |\n"
+    "| 0 | ref.md | when to read |\n"
 )
 
 
@@ -221,6 +221,25 @@ def test_linter_passes_valid_shape() -> None:
             i.type for i in report.issues if i.type in body_shape_types
         }
         assert body_shape_issues == set()
+
+
+def test_linter_rejects_old_purpose_header() -> None:
+    """UT-DESIGN-023: the legacy '| Scenario | File | Purpose |' header now flags routing-table-missing."""
+    from shared.src.design.taxonomy_design_vo import IssueType
+
+    with tempfile.TemporaryDirectory() as tmp:
+        # Swap the enforced header back to the retired 'Purpose' form.
+        text = _VALID_SKILL_MD.replace(
+            "| Scenario | File | When To Read |\n",
+            "| Scenario | File | Purpose |\n",
+        ).replace(
+            "| 0 | ref.md | when to read |\n",
+            "| 0 | ref.md | purpose |\n",
+        )
+        assert "When To Read" not in text  # guard: the swap actually happened
+        report = _lint_body(tmp, text)
+        issue_types = {issue.type for issue in report.issues}
+        assert IssueType.ROUTING_TABLE_MISSING.value in issue_types
 
 
 def test_linter_flags_unexpected_heading() -> None:
