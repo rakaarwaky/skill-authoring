@@ -1,6 +1,6 @@
 """Observability-domain capability contracts (AES contract layer, ABC traits).
 
-One seam per observability-side capability: traces, usage, memory.
+One seam per observability-side capability: usage.
 Capabilities implement these; the composition root injects them into
 the agent. No import of sibling domain contracts — observability keeps
 its own seams.
@@ -23,50 +23,12 @@ from shared.src.observability.taxonomy_observability_constant import (
     MIN_TURNS_DEFAULT,
 )
 from shared.src.observability.taxonomy_observability_entity import (
-    ScanResult,
     TraceSessionRecord,
-)
-from shared.src.observability.taxonomy_observability_error import (
-    GrokHomeMissingError,
-    NoSessionsError,
-    ObservabilityError,
 )
 from shared.src.observability.taxonomy_observability_vo import (
     GrokHome,
-    MemoryReport,
-    PhrasesReport,
     TraceRunDir,
 )
-
-
-class ISkillsTracesProtocol(ABC):
-    """Scan sessions only (traces capability)."""
-
-    @abstractmethod
-    def scan_sessions(
-        self,
-        grok_home: GrokHome,
-        run_dir: TraceRunDir,
-    ) -> ScanResult:
-        """Walk ``$GROK_HOME/sessions`` and return a compact scan outcome.
-
-        A hardcoded monthly (30-day) window is used; no day window override,
-        minimum-turn filter, limit, or watermark is exposed.
-        """
-        ...
-
-
-class ISkillsPhraseProtocol(ABC):
-    """Mine repeated phrases from session records and write ``phrase.json``."""
-
-    @abstractmethod
-    def build_phrases(
-        self,
-        grok_home: GrokHome,
-        run_dir: TraceRunDir,
-    ) -> PhrasesReport:
-        """Read session records from ``run_dir``; write ``phrase.json``; return report."""
-        ...
 
 
 class ISkillsUsageProtocol(ABC):
@@ -117,39 +79,13 @@ class ISkillsUsageProtocol(ABC):
         ...
 
 
-class ISkillsMemoryProtocol(ABC):
-    """Memory-v2 signal scan: read topics and observations, emit a report."""
-
-    @abstractmethod
-    def scan_memory(
-        self,
-        grok_home: GrokHome,
-        run_dir: TraceRunDir,
-    ) -> MemoryReport:
-        """Read ``$GROK_HOME/memory-v2`` topics and observations.
-
-        A hardcoded monthly (30-day) window is used; no day window override
-        or watermark is exposed. Never edits memory files.
-        """
-        ...
-
-
 __all__ = [
-    "ISkillsMemoryProtocol",
-    "ISkillsPhraseProtocol",
-    "ISkillsTracesProtocol",
     "ISkillsUsageProtocol",
 ]
 
 _layer_symbols = {
-    "ISkillsMemoryProtocol": ISkillsMemoryProtocol,
-    "ISkillsPhraseProtocol": ISkillsPhraseProtocol,
-    "ISkillsTracesProtocol": ISkillsTracesProtocol,
     "ISkillsUsageProtocol": ISkillsUsageProtocol,
     "GROK_HOME_ENV": GROK_HOME_ENV,
     "MIN_SESSIONS_DEFAULT": MIN_SESSIONS_DEFAULT,
     "MIN_TURNS_DEFAULT": MIN_TURNS_DEFAULT,
-    "GrokHomeMissingError": GrokHomeMissingError,
-    "NoSessionsError": NoSessionsError,
-    "ObservabilityError": ObservabilityError,
 }

@@ -1,6 +1,6 @@
 # BACKLOG — cli
 
-FRD: [design/FRD.md](../design/FRD.md)
+FRD: none
 Architecture: [ARCHITECTURE.md](../../../../../ARCHITECTURE.md)
 State: root § State Definitions
 Health: root § State Definitions

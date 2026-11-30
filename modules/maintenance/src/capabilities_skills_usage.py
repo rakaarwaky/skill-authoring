@@ -61,7 +61,8 @@ class SkillsObservabilityUsage(ISkillsUsageProtocol):
 
     Implements ISkillsUsageProtocol: write_usage plus the absorbed telemetry
     surface (seed_record_if_missing, reanchor_clock, curated_report, record_use,
-    fold_used_count_into_usage). No stubs, no NotImplementedError, no
+    fold_used_count_into_usage). Also implements ISkillsTracesProtocol via
+    scan_sessions. No stubs, no NotImplementedError, no
     cross-capability imports (AES304 clean; AES403 single-contract; AES201
     allowed cell).
 

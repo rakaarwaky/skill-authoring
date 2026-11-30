@@ -4,11 +4,8 @@ Logging setup, colors, banners, and structured log helpers plus the
 trace-domain contract, taxonomy, and value objects for the skills feature.
 """
 
-from shared.src.observability.contract_observability_aggregate import (
-    IObservabilityAggregate,
-)
 from shared.src.observability.contract_observability_protocol import (
-    ISkillsTracesProtocol,
+    ISkillsUsageProtocol,
 )
 from shared.src.observability.taxonomy_observability_constant import (
     GROK_HOME_ENV,
@@ -19,25 +16,8 @@ from shared.src.observability.taxonomy_observability_entity import (
     ScanResult,
     TraceSessionRecord,
 )
-from shared.src.observability.taxonomy_observability_error import (
-    GrokHomeMissingError,
-    NoSessionsError,
-    ObservabilityError,
-)
-from shared.src.observability.taxonomy_observability_request import (
-    ObservabilityOp,
-    ObservabilityRequest,
-    SkillQuery,
-    SkillsRoot,
-)
-from shared.src.observability.taxonomy_observability_response import (
-    ObservabilityExitCode,
-    ObservabilityResult,
-)
 from shared.src.observability.taxonomy_observability_vo import (
     GrokHome,
-    PhraseRow,
-    PhrasesReport,
     TraceRunDir,
 )
 from shared.src.observability.utility_logging_setup import (
@@ -61,20 +41,8 @@ __all__ = [
     "RED",
     "RESET",
     "GrokHome",
-    "GrokHomeMissingError",
-    "IObservabilityAggregate",
-    "ISkillsTracesProtocol",
-    "NoSessionsError",
-    "ObservabilityError",
-    "ObservabilityExitCode",
-    "ObservabilityOp",
-    "ObservabilityRequest",
-    "ObservabilityResult",
-    "PhraseRow",
-    "PhrasesReport",
+    "ISkillsUsageProtocol",
     "ScanResult",
-    "SkillQuery",
-    "SkillsRoot",
     "TraceRunDir",
     "TraceSessionRecord",
     "banner",
