@@ -152,7 +152,7 @@ ISSUE_MESSAGES: Final = {
         "Rename matching headings to '## Routing', or remove the rest."
     ),
     IssueType.ROUTING_TABLE_MISSING: (
-        "SKILL.md '## Routing' section must contain a table with header '| Scenario | File | Purpose |'."
+        "SKILL.md '## Routing' section must contain a table with header '| Scenario | File | When To Read |'."
     ),
     IssueType.MISSING_INTRO_PARAGRAPH: (
         "SKILL.md must have an explanation paragraph between '# <Skill Name>' and '## Routing'."

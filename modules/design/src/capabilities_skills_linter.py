@@ -484,7 +484,7 @@ class SkillsLinter(ISkillsLinterProtocol):
                 )
 
             # 2. Table checks — header row must match exactly.
-            # Routing table: | Scenario | File | Purpose |
+            # Routing table: | Scenario | File | When To Read |
             has_routing_table = False
             for i, l in enumerate(body_lines):
                 if not (l.startswith("|") and l.endswith("|")):
@@ -493,8 +493,8 @@ class SkillsLinter(ISkillsLinterProtocol):
                 cells = [c.strip().lower() for c in l.split("|")[1:-1]]
                 if not cells:
                     continue
-                # Routing header: exact match Scenario + File + Purpose
-                if cells == ["scenario", "file", "purpose"]:
+                # Routing header: exact match Scenario + File + When To Read
+                if cells == ["scenario", "file", "when to read"]:
                     has_routing_table = True
 
             if not has_routing_table:
