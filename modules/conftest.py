@@ -18,6 +18,13 @@ for _ns in (_MOD_ROOT, _REPO_ROOT):
     if _ns.is_dir() and _ns_str not in sys.path:
         sys.path.insert(0, _ns_str)
 
+# Add every feature src/ dir so flat imports like
+# ``from agent_storage_orchestrator import ...`` resolve in tests.
+for _src_dir in sorted(_REPO_ROOT.glob("modules/*/src")):
+    _src_str = str(_src_dir)
+    if _src_str not in sys.path:
+        sys.path.insert(0, _src_str)
+
 # Extend shared.src.__path__ with ALL shared/src trees so
 # shared.src.skills_design and shared.src.skills_traces resolve regardless
 # of which conftest loads first or which ``shared`` package wins import.
