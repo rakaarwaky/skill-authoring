@@ -67,17 +67,10 @@ class IssueType(str, Enum):
     EMPTY_CATEGORY_DESCRIPTION = "empty-category-description"
     EMPTY_CATEGORY = "empty-category"
     REFERENCE_NOT_LINKED = "reference-not-linked"
-    # ── Body-shape and frontmatter rules ──────────────────────────────
-    MISSING_TITLE_HEADING = "missing-title-heading"
-    MISSING_ROUTING_HEADING = "missing-routing-heading"
-    DUPLICATE_TITLE_HEADING = "duplicate-title-heading"
-    UNEXPECTED_HEADING = "unexpected-heading"
-    ROUTING_TABLE_MISSING = "routing-table-missing"
-    MISSING_INTRO_PARAGRAPH = "missing-intro-paragraph"
+    # ── Frontmatter rules (body rules removed) ────────────────────────
     MISSING_WHEN_TO_USE = "missing-when-to-use"
     MISSING_ARGUMENT_HINT = "missing-argument-hint"
     WHEN_TO_USE_TOO_LONG = "when-to-use-too-long"
-    FORBIDDEN_DEEP_HEADING = "forbidden-deep-heading"
 
 
 #: Rule IDs are stable identifiers the skill bodies and the generated
@@ -100,13 +93,6 @@ RULE_IDS: Final = {
     "when-to-use-length": IssueType.WHEN_TO_USE_TOO_LONG,
     "when-to-use-present": IssueType.MISSING_WHEN_TO_USE,
     "argument-hint-present": IssueType.MISSING_ARGUMENT_HINT,
-    "title-heading": IssueType.MISSING_TITLE_HEADING,
-    "routing-heading": IssueType.MISSING_ROUTING_HEADING,
-    "duplicate-title-heading": IssueType.DUPLICATE_TITLE_HEADING,
-    "unexpected-heading": IssueType.UNEXPECTED_HEADING,
-    "routing-table": IssueType.ROUTING_TABLE_MISSING,
-    "intro-paragraph": IssueType.MISSING_INTRO_PARAGRAPH,
-    "forbidden-deep-heading": IssueType.FORBIDDEN_DEEP_HEADING,
 }
 
 #: Verbatim message templates. Fields are exactly the ones
@@ -137,42 +123,16 @@ ISSUE_MESSAGES: Final = {
     IssueType.EMPTY_CATEGORY_DESCRIPTION: "DESCRIPTION.md has no description.",
     IssueType.EMPTY_CATEGORY: "Category has no skills.",
     IssueType.REFERENCE_NOT_LINKED: "Unlinked reference file(s): {paths}",
-    IssueType.MISSING_TITLE_HEADING: "SKILL.md must start with a '# <Skill Name>' heading.",
-    IssueType.MISSING_ROUTING_HEADING: (
-        "SKILL.md must contain an exactly-matching '## Routing' H2 heading."
-    ),
-    IssueType.DUPLICATE_TITLE_HEADING: (
-        "SKILL.md must contain exactly one '# <Skill Name>' H1 heading; "
-        "found {count} H1 heading(s): {headings}. "
-        "Keep one '# <Skill Name>' and remove the rest."
-    ),
-    IssueType.UNEXPECTED_HEADING: (
-        "SKILL.md contains unexpected heading(s) not in the template set: "
-        "{headings}. Allowed H2 headings are '## Routing' only. "
-        "Rename matching headings to '## Routing', or remove the rest."
-    ),
-    IssueType.ROUTING_TABLE_MISSING: (
-        "SKILL.md '## Routing' section must contain a table with header '| Scenario | File | When To Read |'."
-    ),
-    IssueType.MISSING_INTRO_PARAGRAPH: (
-        "SKILL.md must have an explanation paragraph between '# <Skill Name>' and '## Routing'."
-    ),
     IssueType.MISSING_WHEN_TO_USE: "SKILL.md frontmatter must contain 'when-to-use:'.",
     IssueType.MISSING_ARGUMENT_HINT: "SKILL.md frontmatter must contain 'argument-hint:'.",
     IssueType.WHEN_TO_USE_TOO_LONG: (
         "when-to-use is {length} chars; max is {max_len}."
     ),
-    IssueType.FORBIDDEN_DEEP_HEADING: (
-        "SKILL.md contains forbidden heading(s) deeper than H2: {headings}. "
-        "Only '# <Skill Name>' (H1) and '## Routing' (H2) are allowed. "
-        "Remove these deep headings, or fold their content into ## Routing. "
-        "Do not demote them to ## — only ## Routing is an allowed H2 heading."
-    ),
 }
 
 
 #: Severity of a rule. Every check the validator performs today fails the
-#: skill outright, so all 14 rules are ERROR; the WARN level exists for
+#: skill outright, so all 7 rules are ERROR; the WARN level exists for
 #: future soft rules and is part of the published interface so the docs
 #: renderer does not need to change when the first soft rule lands.
 class Level(str, Enum):
@@ -282,7 +242,7 @@ class ValidationReport:
 
 @dataclass(frozen=True)
 class LintReport:
-    """The combined result of the lint scan (14-rule checks + weed report)."""
+    """The combined result of the lint scan (7-rule checks + weed report)."""
 
     skills_root: Path
     issues: tuple[Issue, ...] = ()

@@ -7,7 +7,7 @@ Skill Authoring is the skill-authoring skill that keeps the skill tree clean, co
 ## Goals
 
 - Author publishable `SKILL.md` files from a described job (`--create`).
-- Audit + repair an existing skill's structure, naming, frontmatter, body shape, and dangling refs in one pass (`--improve`).
+- Audit + repair an existing skill's structure, naming, frontmatter, and dangling refs in one pass (`--improve`).
 - Collapse duplicate or same-purpose skills into one consolidated folder (`--prune`).
 
 ## Non-Goals
@@ -24,7 +24,7 @@ Persona priority: **Skill Maintainer agent** first (bulk consolidation, prune, c
 | Persona     | Need                                           | Current Pain                                      | Desired Outcome                           |
 |-------------|------------------------------------------------|---------------------------------------------------|-------------------------------------------|
 | Skill maintainer agent (primary) | Bulk consolidate overlapping skill folders, prune duplicates, keep the catalog drift-free | Duplicate folders with same purpose/tooling; manual catalog rebuilds | One `sac discover` + `sac move`/`sac archive` + `sac catalog` flow |
-| Skill author| Publish a new skill body that follows the lint standard | Writing frontmatter/body shape by hand, missing keys | One `SKILL.md` + `references/` that passes `sac lint` |
+| Skill author| Publish a new skill body that follows the lint standard | Writing frontmatter keys by hand, missing keys | One `SKILL.md` + `references/` that passes `sac lint` |
 | Skill owner | Repair an existing skill after a lint audit   | Hunting dangling refs and shape drift by hand     | A single `sac improve` run fixes all |
 | Pack maintainer | Consolidate overlapping skill folders      | Duplicate folders with same purpose/tooling       | One folder, duplicates archived to `_archive/` |
 
@@ -34,7 +34,6 @@ Persona priority: **Skill Maintainer agent** first (bulk consolidation, prune, c
 
 - The three invocation modes `--create`, `--improve`, `--prune`.
 - Mandatory frontmatter keys `name`, `description`, `when-to-use`, `argument-hint`.
-- The body shape: exactly one `# Title` H1 heading, one `## Routing` H2 heading.
 - Reference files under `references/` and optional `scripts/<file>`.
 - The safety model: `--dry-run` report-only, destructive actions to `_archive/`.
 
@@ -55,11 +54,11 @@ Persona priority: **Skill Maintainer agent** first (bulk consolidation, prune, c
 
 | As a | I want | So that | Priority |
 |------|--------|---------|----------|
-| Skill author | Describe a job and get a complete `SKILL.md` | I don't write frontmatter or body shape by hand | `sac lint` passes on first run |
+| Skill author | Describe a job and get a complete `SKILL.md` | I don't write frontmatter keys by hand | `sac lint` passes on first run |
 
 #### Proposed Solution
 
-The `--create` path copies `template/skill.md` (registered in `template/template.md`), fills the four mandatory frontmatter keys, writes the body with exactly one H1 heading (`# Title`) and one `## Routing` section, and creates each reference file from its canonical template. A completion grep on the body shape plus `sac lint` confirms publication readiness.
+The `--create` path copies `template/skill.md` (registered in `template/template.md`), fills the four mandatory frontmatter keys, writes the body, and creates each reference file from its canonical template. A completion grep on frontmatter plus `sac lint` confirms publication readiness.
 
 #### Main User Flow
 
@@ -79,7 +78,7 @@ The `--create` path copies `template/skill.md` (registered in `template/template
 
 #### Proposed Solution
 
-`--improve` runs the full audit-then-improve sequence against `references/improve/step-4-validator-catalog.md`: checks structure, naming, frontmatter, body shape, and dangling refs to the lint standard, then applies the edit recipe. Every flagged issue is fixed; a snapshot SHA is recorded in the commit message for rollback.
+`--improve` runs the full audit-then-improve sequence against `references/improve/step-4-validator-catalog.md`: checks structure, naming, frontmatter, and dangling refs to the lint standard, then applies the edit recipe. Every flagged issue is fixed; a snapshot SHA is recorded in the commit message for rollback.
 
 #### Main User Flow
 

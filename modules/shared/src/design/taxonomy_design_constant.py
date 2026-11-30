@@ -47,13 +47,6 @@ SUMMARIES: Final = {
     "when-to-use-length": "When-to-use strings are at most 1024 characters",
     "when-to-use-present": "Every skill carries a `when-to-use:` frontmatter key",
     "argument-hint-present": "Every skill carries an `argument-hint:` frontmatter key",
-    "title-heading": "SKILL.md starts with a `# <Skill Name>` heading",
-    "routing-heading": "SKILL.md carries a `## Routing` heading",
-    "duplicate-title-heading": "SKILL.md has exactly one `# <Skill Name>` H1 heading",
-    "unexpected-heading": "SKILL.md carries only `## Routing` as H2 headings",
-    "routing-table": "## Routing carries a table with `| Scenario | File | When To Read |` header",
-    "intro-paragraph": "SKILL.md contains an explanation paragraph under `# <Skill Name>`",
-    "forbidden-deep-heading": "SKILL.md headings must not go deeper than H2 (no ### or below)",
 }
 
 #: Loader citations: the file each constraint was first read from. Empty
@@ -98,13 +91,6 @@ CITATIONS: Final = {
     "when-to-use-length": "`skill-improve/references/step-1-format.md` (1024-char limit)",
     "when-to-use-present": "`template/skill.md` (mandatory frontmatter key)",
     "argument-hint-present": "`template/skill.md` (mandatory frontmatter key)",
-    "title-heading": "`template/skill.md` (exact body heading shape)",
-    "routing-heading": "`template/skill.md` (exact body heading shape)",
-    "duplicate-title-heading": "`template/skill.md` (exactly one H1 heading)",
-    "unexpected-heading": "`template/skill.md` (only `## Routing` allowed)",
-    "routing-table": "`template/skill.md` (Routing table columns)",
-    "intro-paragraph": "`template/skill.md` (one paragraph explanation under title)",
-    "forbidden-deep-heading": "`template/skill.md` (body is exactly three sections, nothing else)",
 }
 
 # ── Lifecycle ────────────────────────────────────────────────────────

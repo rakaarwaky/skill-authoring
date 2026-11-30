@@ -1,7 +1,7 @@
 """Skills linter capability (AES capabilities layer).
 
 Implements ``ISkillsLinterProtocol``: a combined scan that runs the
-14-rule validator plus the weed report in one pass, returning a single
+7-rule validator plus the weed report in one pass, returning a single
 ``LintReport``. The lint is read-only — it reports, it never writes.
 
 The lint supports an optional *category* filter: when provided, only
@@ -9,7 +9,7 @@ issues whose ``category`` or ``path`` belongs to that category are
 included in the report. The weed lines are not filtered (they are
 library-wide duplicate/empty-category signals).
 
-The 14-rule checks run inline here, ported from the retired
+The 7-rule checks run inline here, ported from the retired
 ``capabilities_skills_validator.py`` which was folded into this
 capability during the deep-clean. Rule IDs and message templates come
 from the shared rule SSOT, so the checker and the generated rules doc
@@ -64,20 +64,20 @@ __all__ = ["SkillsLinter"]
 
 # ─── Block 1: Module Declaration ───
 class SkillsLinter(ISkillsLinterProtocol):
-    """Combined lint: 14-rule checks + weed report, optionally category-filtered."""
+    """Combined lint: 7-rule checks + weed report, optionally category-filtered."""
 
     # ─── Block 2: Module Contract ───
     def lint(self, root: SkillsRoot, category: str | None = None) -> LintReport:
         """Run the full lint over *root*; optionally filter by *category*.
 
-        Runs the 14-rule validator (per-skill, category, placement, and
+        Runs the 7-rule validator (per-skill, category, placement, and
         duplicate checks) inline plus the shared ``plan_weed`` helper for
         the weed lines. When *category* is set, issues are narrowed to
         that category; weed lines are kept as-is (library-wide signals).
         """
         skills_root = Path(root)
 
-        # 14-rule validator checks
+        # 7-rule validator checks
         entries = skill_entries(skills_root)
         categories = category_summaries(entries, skills_root)
         assets = assets_container(skills_root)
@@ -89,7 +89,6 @@ class SkillsLinter(ISkillsLinterProtocol):
         self._check_placement(skills_root, issues)
         self._check_duplicates(entries, issues)
         self._check_references(skills_root, entries, issues)
-        self._check_body_shape(skills_root, entries, issues)
 
         report = ValidationReport(
             skills_root=skills_root,
@@ -254,6 +253,20 @@ class SkillsLinter(ISkillsLinterProtocol):
                     )
                 )
 
+            # Frontmatter: argument-hint
+            skill_dir = skills_root / entry.path
+            skill_md = skill_dir / "SKILL.md"
+            if skill_md.is_file():
+                frontmatter = parse_frontmatter(skill_md)
+                if not frontmatter.get("argument-hint"):
+                    issues.append(
+                        Issue(
+                            type=IssueType.MISSING_ARGUMENT_HINT.value,
+                            message=issue_message(IssueType.MISSING_ARGUMENT_HINT),
+                            path=entry.path,
+                        )
+                    )
+
     @staticmethod
     def _check_placement(skills_root: Path, issues: list[Issue]) -> None:
         """``SKILL.md`` directly under a category, and too-deep files."""
@@ -362,169 +375,6 @@ class SkillsLinter(ISkillsLinterProtocol):
                             IssueType.REFERENCE_NOT_LINKED,
                             paths=", ".join(sorted(unlinked)),
                         ),
-                        path=entry.path,
-                    )
-                )
-
-    @staticmethod
-    def _check_body_shape(
-        skills_root: Path,
-        entries: list[SkillEntry],
-        issues: list[Issue],
-    ) -> None:
-        """Check body shape: frontmatter keys, headings, tables, intro paragraph."""
-        for entry in entries:
-            skill_dir = skills_root / entry.path
-            skill_md = skill_dir / "SKILL.md"
-            if not skill_md.is_file():
-                continue
-
-            try:
-                text = skill_md.read_text(encoding="utf-8-sig", errors="replace")
-            except OSError:
-                continue
-
-            # Check argument-hint in frontmatter
-            frontmatter = parse_frontmatter(skill_md)
-            if not frontmatter.get("argument-hint"):
-                issues.append(
-                    Issue(
-                        type=IssueType.MISSING_ARGUMENT_HINT.value,
-                        message=issue_message(IssueType.MISSING_ARGUMENT_HINT),
-                        path=entry.path,
-                    )
-                )
-
-            # Split frontmatter and body
-            stripped = text.lstrip()
-            if not stripped.startswith("---"):
-                continue
-            parts = stripped.split("---", 2)
-            if len(parts) < 3:
-                continue
-            body = parts[2]
-
-            body_lines = [line.strip() for line in body.splitlines()]
-
-            # 1. Heading check:
-            # Exactly one `# <Skill Name>` H1 heading, then exactly
-            # `## Routing` as the only allowed H2 heading.
-            h1_lines = [l for l in body_lines if l.startswith("# ")]
-            h1_count = len(h1_lines)
-            h2_headings: set[str] = set()
-            h2_originals: dict[str, list[str]] = {}
-            for l in body_lines:
-                if l.startswith("## "):
-                    name = l[len("## ") :].strip().lower()
-                    h2_headings.add(name)
-                    h2_originals.setdefault(name, []).append(l)
-
-            if h1_count == 0:
-                issues.append(
-                    Issue(
-                        type=IssueType.MISSING_TITLE_HEADING.value,
-                        message=issue_message(IssueType.MISSING_TITLE_HEADING),
-                        path=entry.path,
-                    )
-                )
-            elif h1_count > 1:
-                issues.append(
-                    Issue(
-                        type=IssueType.DUPLICATE_TITLE_HEADING.value,
-                        message=issue_message(
-                            IssueType.DUPLICATE_TITLE_HEADING,
-                            count=h1_count,
-                            headings=", ".join(h1_lines),
-                        ),
-                        path=entry.path,
-                    )
-                )
-
-            allowed_h2 = {"routing"}
-
-            if "routing" not in h2_headings:
-                issues.append(
-                    Issue(
-                        type=IssueType.MISSING_ROUTING_HEADING.value,
-                        message=issue_message(IssueType.MISSING_ROUTING_HEADING),
-                        path=entry.path,
-                    )
-                )
-
-            unexpected = sorted(
-                line
-                for name in h2_headings
-                if name not in allowed_h2
-                for line in h2_originals[name]
-            )
-            if unexpected:
-                issues.append(
-                    Issue(
-                        type=IssueType.UNEXPECTED_HEADING.value,
-                        message=issue_message(
-                            IssueType.UNEXPECTED_HEADING,
-                            headings=", ".join(unexpected),
-                        ),
-                        path=entry.path,
-                    )
-                )
-
-            # Deep-heading check: no H3 or deeper
-            deep_headings = [l for l in body_lines if l.startswith("###")]
-            if deep_headings:
-                issues.append(
-                    Issue(
-                        type=IssueType.FORBIDDEN_DEEP_HEADING.value,
-                        message=issue_message(
-                            IssueType.FORBIDDEN_DEEP_HEADING,
-                            headings=", ".join(deep_headings),
-                        ),
-                        path=entry.path,
-                    )
-                )
-
-            # 2. Table checks — header row must match exactly.
-            # Routing table: | Scenario | File | When To Read |
-            has_routing_table = False
-            for i, l in enumerate(body_lines):
-                if not (l.startswith("|") and l.endswith("|")):
-                    continue
-                # Only check the FIRST row (header) of each table block.
-                cells = [c.strip().lower() for c in l.split("|")[1:-1]]
-                if not cells:
-                    continue
-                # Routing header: exact match Scenario + File + When To Read
-                if cells == ["scenario", "file", "when to read"]:
-                    has_routing_table = True
-
-            if not has_routing_table:
-                issues.append(
-                    Issue(
-                        type=IssueType.ROUTING_TABLE_MISSING.value,
-                        message=issue_message(IssueType.ROUTING_TABLE_MISSING),
-                        path=entry.path,
-                    )
-                )
-
-            # 3. Paragraph explanation below # <Skill Name>
-            # There should be non-empty paragraph text before the first ## heading
-            found_h1 = False
-            intro_lines: list[str] = []
-            for line in body_lines:
-                if line.startswith("# "):
-                    found_h1 = True
-                    continue
-                if found_h1:
-                    if line.startswith("## "):
-                        break
-                    if line and not line.startswith("#"):
-                        intro_lines.append(line)
-
-            if not intro_lines:
-                issues.append(
-                    Issue(
-                        type=IssueType.MISSING_INTRO_PARAGRAPH.value,
-                        message=issue_message(IssueType.MISSING_INTRO_PARAGRAPH),
                         path=entry.path,
                     )
                 )
