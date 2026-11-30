@@ -29,7 +29,7 @@ archives — and implements `ISkillsPrunerProtocol`.
 | Risk        | None                                                   |
 | Updated     | 2026-11-16                                             |
 
-### FR-maintenance-002: Runner
+#### Removed — FR-maintenance-002: Runner
 
 | Aspect      | Detail                                                 |
 | ----------- | ------------------------------------------------------ |
@@ -64,7 +64,7 @@ archives — and implements `ISkillsPrunerProtocol`.
 | Risk        | None                                                   |
 | Updated     | 2026-11-16                                             |
 
-### FR-maintenance-005: Usage lifecycle + session scan
+#### Usage lifecycle + session scan
 
 | Aspect      | Detail                                                 |
 | ----------- | ------------------------------------------------------ |
@@ -73,7 +73,7 @@ archives — and implements `ISkillsPrunerProtocol`.
 |             | `STATUS` to the usage capability via                   |
 |             | `ISkillsUsageProtocol`; `scan_sessions`, `write_usage`, |
 |             | `fold_used_count_into_usage`, and `curated_report`     |
-|             | are implemented in `capabilties_skills_usage.py`.       |
+|             | are implemented in `capabilities_skills_usage.py`.       |
 |             | Phrases/memory mining dropped with observability module |
 | In Progress | None                                                   |
 | Risk        | None                                                   |

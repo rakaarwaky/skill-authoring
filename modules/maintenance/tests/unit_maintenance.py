@@ -19,7 +19,7 @@ from maintenance.src.agent_maintenance_orchestrator import (
     SkillsMaintenanceAgent,
 )
 from maintenance.src.capabilities_skills_prune import SkillsPrune
-from maintenance.src.capabilties_skills_usage import SkillsObservabilityUsage
+from maintenance.src.capabilities_skills_usage import SkillsObservabilityUsage
 from shared.src.maintenance.taxonomy_maintenance_request import (
     MaintenanceRequest,
 )
@@ -259,7 +259,7 @@ def test_fold_used_count_into_sidecar_seeds_analytics(tmp_path, monkeypatch) -> 
         ]
     }))
     monkeypatch.setattr(
-        "maintenance.src.capabilties_skills_usage.pack_usage_path",
+        "maintenance.src.capabilities_skills_usage.pack_usage_path",
         lambda pack_root=None: sidecar,
     )
     usage_dir = tmp_path / "run"
@@ -296,7 +296,7 @@ def test_seed_record_if_missing_creates_baseline(tmp_path, monkeypatch) -> None:
     sidecar = tmp_path / "usage.json"
     sidecar.write_text(json.dumps({"items": [{"name": "existing-skill", "state": "active"}]}))
     monkeypatch.setattr(
-        "maintenance.src.capabilties_skills_usage.pack_usage_path",
+        "maintenance.src.capabilities_skills_usage.pack_usage_path",
         lambda pack_root=None: sidecar,
     )
 
@@ -333,7 +333,7 @@ def test_reanchor_clock_updates_timestamps(tmp_path, monkeypatch) -> None:
         ]
     }))
     monkeypatch.setattr(
-        "maintenance.src.capabilties_skills_usage.pack_usage_path",
+        "maintenance.src.capabilities_skills_usage.pack_usage_path",
         lambda pack_root=None: sidecar,
     )
 
@@ -368,7 +368,7 @@ def test_curated_report_returns_rows(tmp_path, monkeypatch) -> None:
         ]
     }))
     monkeypatch.setattr(
-        "maintenance.src.capabilties_skills_usage.pack_usage_path",
+        "maintenance.src.capabilities_skills_usage.pack_usage_path",
         lambda pack_root=None: sidecar,
     )
 
@@ -399,7 +399,7 @@ def test_record_use_bumps_used_count(tmp_path, monkeypatch) -> None:
         ]
     }))
     monkeypatch.setattr(
-        "maintenance.src.capabilties_skills_usage.pack_usage_path",
+        "maintenance.src.capabilities_skills_usage.pack_usage_path",
         lambda pack_root=None: sidecar,
     )
 

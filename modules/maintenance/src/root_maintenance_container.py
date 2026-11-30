@@ -16,8 +16,7 @@ from agent_maintenance_orchestrator import SkillsMaintenanceAgent
 from capabilities_skills_mover import SkillsMover
 from capabilities_skills_piner import SkillsPiner
 from capabilities_skills_prune import SkillsPrune
-from capabilties_skills_usage import SkillsObservabilityUsage
-
+from capabilities_skills_usage import SkillsObservabilityUsage
 from shared.src.common.utility_common_skills import default_pack_root
 from shared.src.maintenance.contract_maintenance_aggregate import (
     ISkillsMaintenanceAggregate,

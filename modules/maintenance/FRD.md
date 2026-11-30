@@ -81,60 +81,9 @@ agent performs no filesystem I/O; the prune capability owns all I/O.
 | Unhandled exception escape rate                 | 0 %   |
 | Direct capability call rate from outside the agent | 0 % |
 
-### FR-maintenance-002: Runner
+#### Removed — FR-maintenance-002: Runner
 
 **Status:** Removed 2026-11-27 — the runner capability and its `RUN`/`PAUSE`/`RESUME` verbs were deleted; automatic lifecycle transitions and pause/resume are no longer available.
-
-**Description:** `SkillsMaintenanceAgent.execute(request)` shall route the
-`RUN`, `PAUSE`, and `RESUME` maintenance ops to the runner capability and
-return a typed `MaintenanceResponse` to the caller. The runner capability
-applies automatic lifecycle transitions, pauses, and resumes them via
-`ISkillsRunnerProtocol` (removed).
-
-#### Business Logic
-
-- On `RUN`, the agent shall apply automatic lifecycle transitions across the
-  pack via `apply_automatic_transitions` and return `CLEAN`.
-- On `PAUSE`, the agent shall pause lifecycle transitions via `pause` and
-  return `CLEAN`.
-- On `RESUME`, the agent shall resume lifecycle transitions via `resume` and
-  return `CLEAN`.
-- A `SkillsError` raised by the runner capability shall be caught by the agent
-  and mapped to a response carrying the error's exit code and message.
-
-#### Edge Cases
-
-- An unknown maintenance op string shall produce a response with `USAGE_ERROR`
-  exit code and a message naming the unknown op.
-- A `SkillsError` raised by the runner capability shall be caught and mapped
-  to a response with the error's exit code and message.
-
-#### Technical Specification
-
-| Aspect       | Detail                                                                 |
-| ------------ | ---------------------------------------------------------------------- |
-| **Input**    | `MaintenanceRequest` (verb, skill, flags, root). Source: surface / root CLI. |
-| **Output**   | `MaintenanceResponse` (ok, verb, exit_code, message, records). Destination: surface / root CLI. |
-| **Protocol** | `ISkillsRunnerProtocol`                                                |
-| **Method**   | `apply_automatic_transitions`, `pause`, `resume`                       |
-| **Event**    | None                                                                   |
-| **Error**    | `CLEAN` 0, `ISSUES_FOUND` 1, `USAGE_ERROR` 2                           |
-
-#### Test
-
-| Context          | When Action                   | Then Observable Result                                  |
-| ---------------- | ----------------------------- | ------------------------------------------------------- |
-| A `RUN` request  | `execute` with `verb=RUN`     | `MaintenanceResponse` with `ok=True`, exit code `CLEAN` |
-| A `PAUSE` request | `execute` with `verb=PAUSE`  | `MaintenanceResponse` with `ok=True`, exit code `CLEAN` |
-| A `RESUME` request | `execute` with `verb=RESUME` | `MaintenanceResponse` with `ok=True`, exit code `CLEAN` |
-
-#### Metric
-
-| Target Metric                  | Value |
-| ------------------------------ | ----- |
-| Transition apply p95 latency   | 5 ms  |
-| Unknown-op rejection rate      | 100 % |
-| Unhandled exception escape rate | 0 %  |
 
 ### FR-maintenance-003: Piner
 
@@ -232,11 +181,12 @@ moves via `ISkillsMoverProtocol`.
 | Unknown-op rejection rate      | 100 % |
 | Unhandled exception escape rate | 0 %  |
 
-### FR-maintenance-005: Usage lifecycle + session scan
+#### Usage lifecycle + session scan
 
 **Description:** `SkillsMaintenanceAgent.execute(request)` shall route the
 `USAGE` and `STATUS` maintenance ops to the usage capability
-(`SkillsObservabilityUsage` in `capabilties_skills_usage.py`) and return a
+(`SkillsObservabilityUsage`, which implements the observability-domain
+`ISkillsUsageProtocol` seam) and return a
 typed `MaintenanceResponse`. The usage capability owns `scan_sessions`
 (30-day window, `.session/` records, `manifest.json` write),
 `write_usage`, `fold_used_count_into_usage`, `seed_record_if_missing`,

@@ -32,8 +32,8 @@ from shared.src.maintenance.utility_lifecycle_support import (
     _normalize,
     _now_iso,
     _read_usage,
-    _write_usage,
     _with_lock,
+    _write_usage,
     pack_usage_path,
 )
 from shared.src.observability.contract_observability_protocol import (
@@ -536,8 +536,6 @@ class SkillsObservabilityUsage(ISkillsUsageProtocol):
                 pass
 
         _with_lock(path, work)
-
-    # ─── Block 4: scan_sessions module-level helpers ─────────
 
 
 def _read_json(path: str):

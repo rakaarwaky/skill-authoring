@@ -40,8 +40,8 @@ __all__ = [
     "find_skill_dir",
     "iter_skill_mds",
     "relpath",
-    "resolve_skill_dir",
     "resolve_lint_root",
+    "resolve_skill_dir",
     "set_field",
     "validate_category_name",
 ]
