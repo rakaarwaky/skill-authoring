@@ -1,0 +1,45 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install lint-arwaky-cli
+        run: |
+          sudo curl -sSL https://github.com/rakaarwaky/lint-arwaky/releases/latest/download/lint-arwaky-cli -o /usr/local/bin/lint-arwaky-cli
+          sudo chmod +x /usr/local/bin/lint-arwaky-cli
+      - name: Run lint-arwaky
+        run: |
+          lint-arwaky-cli scan --format json | tee lint-arwaky-report.json
+      - name: Fail on any lint-arwaky violation
+        run: |
+          [ -s lint-arwaky-report.json ] || { echo "::error::lint-arwaky produced no JSON report — scan may have failed"; exit 1; }
+          violations=$(python -c 'import json; d=json.load(open("lint-arwaky-report.json")); print(len(d.get("results", [])))')
+          if [ "$violations" -gt 0 ]; then
+            echo "::error::lint-arwaky reported $violations violation(s) — CI must stay at 0"
+            exit 1
+          fi
+          echo "lint-arwaky: 0 violations — PASS"
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: pip install pytest
+      - run: python -m pytest
