@@ -15,11 +15,6 @@ import tempfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from maintenance.src.agent_maintenance_orchestrator import (
-    SkillsMaintenanceAgent,
-)
-from maintenance.src.capabilities_skills_prune import SkillsPrune
-from maintenance.src.capabilities_skills_usage import SkillsObservabilityUsage
 from shared.src.maintenance.taxonomy_maintenance_request import (
     MaintenanceRequest,
 )
@@ -28,6 +23,12 @@ from shared.src.maintenance.taxonomy_maintenance_response import (
 )
 from shared.src.maintenance.utility_lifecycle_support import write_record
 from shared.src.maintenance.utility_skills_mutation import archive_root
+
+from maintenance.src.agent_maintenance_orchestrator import (
+    SkillsMaintenanceAgent,
+)
+from maintenance.src.capabilities_skills_prune import SkillsPrune
+from maintenance.src.capabilities_skills_usage import SkillsObservabilityUsage
 
 # The archive tree is a shared global (~/.agents/skills/.archive); tests must
 # clean up their category dirs so cases do not collide on the same slot.
@@ -232,7 +233,6 @@ def test_scan_sessions_writes_session_records(tmp_path) -> None:
 
 def test_scan_sessions_usage_action_writes_usage_not_phrases(tmp_path) -> None:
     """UT-OBS-009: usage's own scan_sessions + write_usage writes usage.json, not phrase.json."""
-    from shared.src.observability.taxonomy_observability_entity import ScanResult
 
     usage = SkillsObservabilityUsage()
     run_dir = str(tmp_path / "run")
@@ -488,3 +488,134 @@ def test_agent_usage_handler_routes_to_capability(tmp_path) -> None:
     )
     assert result.ok
     assert result.message.startswith("Usage scanned")
+
+
+# ── Status orchestrator-path regression tests ─────────────────────────
+
+
+class _FakeUsageForStatus:
+    """Minimal ISkillsUsageProtocol fake that returns real TelemetryRows."""
+
+    def __init__(self, rows):
+        self._rows = rows
+
+    def scan_sessions(self, grok_home, run_dir):
+        from shared.src.observability.taxonomy_observability_entity import ScanResult
+        return ScanResult(records=(), sessions_seen=0)
+
+    def write_usage(self, grok_home, run_dir, records):
+        return []
+
+    def fold_used_count_into_usage(self, grok_home, run_dir, records):
+        pass
+
+    def seed_record_if_missing(self, skill, root):
+        pass
+
+    def reanchor_clock(self, skill, root):
+        pass
+
+    def curated_report(self, root):
+        return self._rows
+
+    def record_use(self, skill, root):
+        pass
+
+
+def _make_rows():
+    from shared.src.design.taxonomy_design_vo import TelemetryRow
+    return (
+        TelemetryRow(
+            name="skill-a", state="active", pinned=False,
+            created_by="agent", created_at=None, first_seen_at=None,
+            last_activity_at=None, archived_at=None, used_count=3,
+            activity_window_start=None,
+        ),
+        TelemetryRow(
+            name="skill-b", state="stale", pinned=True,
+            created_by="agent", created_at=None, first_seen_at=None,
+            last_activity_at=None, archived_at=None, used_count=0,
+            activity_window_start=None,
+        ),
+    )
+
+
+def test_status_orchestrator_path_carries_telemetry_rows(tmp_path) -> None:
+    """UT-MAINT-STATUS-001: _execute_status returns full TelemetryRow objects in records.
+
+    Regression: records used to be ``tuple(r.name for r in report)`` — bare
+    strings — so the CLI/MCP renderers fell through to ``getattr`` defaults
+    and printed ``unknown: active`` for every skill.
+    """
+    from shared.src.design.taxonomy_design_vo import TelemetryRow
+
+    rows = _make_rows()
+    agent = SkillsMaintenanceAgent(usage=_FakeUsageForStatus(rows))
+    result = agent.execute(MaintenanceRequest(verb="status", root=str(tmp_path)))
+
+    assert result.ok is True
+    assert len(result.records) == 2
+    # Every record must be a TelemetryRow, not a bare string.
+    for rec in result.records:
+        assert isinstance(rec, TelemetryRow)
+    row_a = result.records[0]
+    row_b = result.records[1]
+    assert isinstance(row_a, TelemetryRow)
+    assert isinstance(row_b, TelemetryRow)
+    assert row_a.name == "skill-a"
+    assert row_a.state == "active"
+    assert row_a.pinned is False
+    assert row_b.name == "skill-b"
+    assert row_b.state == "stale"
+    assert row_b.pinned is True
+
+
+def test_status_cli_render_shows_state_and_pinned(tmp_path, capsys) -> None:
+    """UT-MAINT-STATUS-002: CLI _render_status shows 'name: state (pinned)' rows.
+
+    Runs the full orchestrator path (SkillsMaintenanceAgent →
+    MaintenanceResponse → _maintenance_response_to_result → SkillsResult →
+    _render_status) and asserts the rendered text carries real state/pinned
+    instead of the old ``unknown: active``.
+    """
+    from root_skills_container import _maintenance_response_to_result
+    from shared.src.design.taxonomy_design_request import SkillsOp
+
+    rows = _make_rows()
+    agent = SkillsMaintenanceAgent(usage=_FakeUsageForStatus(rows))
+    response = agent.execute(MaintenanceRequest(verb="status", root=str(tmp_path)))
+
+    # Use the real conversion helper so the test covers the actual seam.
+    skills_result = _maintenance_response_to_result(response, SkillsOp.STATUS)
+
+    # Invoke the CLI renderer directly.
+    from cli.src.surface_skills_command import _render_status
+
+    exit_code = _render_status(skills_result)
+    captured = capsys.readouterr()
+
+    assert exit_code == 0
+    assert "skill-a: active" in captured.out
+    assert "skill-b: stale (pinned)" in captured.out
+    # The old buggy output would have been "unknown: active" for both rows.
+    assert "unknown" not in captured.out
+
+
+def test_status_mcp_render_shows_state_and_pinned(tmp_path) -> None:
+    """UT-MAINT-STATUS-003: MCP _render_status_records shows 'name: state (pinned)'.
+
+    Regression for the MCP side: the adapter's _render_status_records must
+    render real TelemetryRow data, not fall through to string defaults.
+    """
+    from mcp.src.surface_mcp_command import SkillsMcpAdapter
+    from shared.src.design.taxonomy_design_request import SkillsOp
+    from shared.src.design.taxonomy_design_response import SkillsResult
+
+    rows = _make_rows()
+    result = SkillsResult(ok=True, op=SkillsOp.STATUS, records=rows)
+
+    # _render_status_records is a @staticmethod — call on the class directly.
+    text = SkillsMcpAdapter._render_status_records(result.records)
+    assert "skill-a: active" in text
+    assert "skill-b: stale (pinned)" in text
+    assert "unknown" not in text
