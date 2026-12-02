@@ -43,12 +43,12 @@ for _feature_dir in sorted(_MOD_ROOT.glob("*")):
     if _feature_name in sys.modules:
         continue
     _alias_pkg = types.ModuleType(_feature_name)
-    _alias_pkg.__path__ = [str(_feature_dir)]  # type: ignore[attr-defined]
+    _alias_pkg.__path__ = [str(_feature_dir)]
     _alias_pkg.__package__ = _feature_name
     sys.modules[_feature_name] = _alias_pkg
     if (_feature_dir / "src").is_dir():
         _src_pkg = types.ModuleType(f"{_feature_name}.src")
-        _src_pkg.__path__ = [str(_feature_dir / "src")]  # type: ignore[attr-defined]
+        _src_pkg.__path__ = [str(_feature_dir / "src")]
         _src_pkg.__package__ = f"{_feature_name}.src"
         _alias_pkg.src = _src_pkg
         sys.modules[f"{_feature_name}.src"] = _src_pkg
