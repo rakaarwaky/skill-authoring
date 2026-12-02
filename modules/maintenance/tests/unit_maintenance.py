@@ -619,3 +619,112 @@ def test_status_mcp_render_shows_state_and_pinned(tmp_path) -> None:
     assert "skill-a: active" in text
     assert "skill-b: stale (pinned)" in text
     assert "unknown" not in text
+
+
+# ── usage.json writer normalisation tests ─────────────────────────────
+
+
+def test_write_usage_writes_indented_json(tmp_path, monkeypatch) -> None:
+    """UT-MAINT-USAGE-WRITE-001: pack usage.json writer emits indent-2 multi-line output.
+
+    After the writer normalisation, every ``json.dump`` of the pack
+    ``usage.json`` must use ``indent=2`` so the file is human-readable
+    and diff-friendly. Compact single-line output must not appear.
+    """
+    from shared.src.maintenance.utility_lifecycle_support import write_record
+
+    pack_root = tmp_path / "pack"
+    pack_root.mkdir()
+    skill_dir = pack_root / "testcat" / "my-skill"
+    skill_dir.mkdir(parents=True)
+    (skill_dir / "SKILL.md").write_text("---\nname: my-skill\n---\n")
+
+    write_record(skill_dir, {"state": "active", "pinned": False}, pack_root)
+
+    usage_file = pack_root / "usage.json"
+    assert usage_file.is_file()
+    text = usage_file.read_text()
+    # Must be multi-line (indent-2), not a single compact line.
+    assert "\n  " in text, "usage.json must be indented multi-line, not compact"
+    # Must have a trailing newline.
+    assert text.endswith("\n"), "usage.json must end with a trailing newline"
+    # Must be valid JSON that round-trips.
+    data = json.loads(text)
+    assert "items" in data
+    assert any(i["name"] == "my-skill" for i in data["items"])
+
+
+def test_write_usage_idempotent(tmp_path, monkeypatch) -> None:
+    """UT-MAINT-USAGE-WRITE-002: writing usage.json twice yields byte-identical files.
+
+    The writer is idempotent: running the fold/write twice on the same
+    data must produce a byte-identical file (no drift in key order or
+    whitespace between runs).
+    """
+    from shared.src.maintenance.utility_lifecycle_support import write_record
+
+    pack_root = tmp_path / "pack"
+    pack_root.mkdir()
+    skill_dir = pack_root / "testcat" / "idem-skill"
+    skill_dir.mkdir(parents=True)
+    (skill_dir / "SKILL.md").write_text("---\nname: idem-skill\n---\n")
+
+    record = {"state": "active", "pinned": False, "used_count": 7}
+    write_record(skill_dir, record, pack_root)
+    first_bytes = (pack_root / "usage.json").read_bytes()
+
+    # Second write with the same record — must be byte-identical.
+    write_record(skill_dir, record, pack_root)
+    second_bytes = (pack_root / "usage.json").read_bytes()
+
+    assert first_bytes == second_bytes, "usage.json write must be idempotent"
+
+
+def test_set_field_writes_indented_usage_json(tmp_path) -> None:
+    """UT-MAINT-USAGE-WRITE-003: set_field (SkillsPiner path) emits indent-2 usage.json.
+
+    Covers the utility_common_skills._write_usage writer, used by
+    set_field → SkillsPiner.pin/unpin. Distinct from the
+    utility_lifecycle_support._atomic_write_json path covered by
+    UT-MAINT-USAGE-WRITE-001/002.
+    """
+    from shared.src.common.utility_common_skills import set_field
+
+    pack_root = tmp_path / "pack"
+    pack_root.mkdir()
+    skill_dir = pack_root / "testcat" / "pin-skill"
+    skill_dir.mkdir(parents=True)
+    (skill_dir / "SKILL.md").write_text("---\nname: pin-skill\n---\n")
+
+    set_field(skill_dir, "pinned", True, pack_root)
+
+    usage_file = pack_root / "usage.json"
+    assert usage_file.is_file()
+    text = usage_file.read_text()
+    # Must be multi-line (indent-2), not a single compact line.
+    assert "\n  " in text, "set_field usage.json must be indented multi-line"
+    # Must have a trailing newline.
+    assert text.endswith("\n"), "set_field usage.json must end with a trailing newline"
+    # Must round-trip via json.loads with the expected value.
+    data = json.loads(text)
+    rec = next(i for i in data["items"] if i["name"] == "pin-skill")
+    assert rec["pinned"] is True
+
+
+def test_set_field_idempotent(tmp_path) -> None:
+    """UT-MAINT-USAGE-WRITE-004: set_field writing twice yields byte-identical files."""
+    from shared.src.common.utility_common_skills import set_field
+
+    pack_root = tmp_path / "pack"
+    pack_root.mkdir()
+    skill_dir = pack_root / "testcat" / "idem-pin"
+    skill_dir.mkdir(parents=True)
+    (skill_dir / "SKILL.md").write_text("---\nname: idem-pin\n---\n")
+
+    set_field(skill_dir, "pinned", True, pack_root)
+    first_bytes = (pack_root / "usage.json").read_bytes()
+
+    set_field(skill_dir, "pinned", True, pack_root)
+    second_bytes = (pack_root / "usage.json").read_bytes()
+
+    assert first_bytes == second_bytes, "set_field usage.json write must be idempotent"
