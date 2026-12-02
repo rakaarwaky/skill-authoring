@@ -60,8 +60,7 @@ def _make_telemetry_row(
         first_seen_at=None,
         last_activity_at=None,
         archived_at=None,
-        views=views,
-        uses=uses,
+        used_count=views + uses,
         activity_window_start=None,
     )
 
@@ -190,8 +189,8 @@ def test_execute_tool_usage_renders_usage_rows():
     text = output["content"][0]["text"]
 
     assert "[OK] usage — 2 skill row(s)" in text
-    assert "skill-a: views=10 uses=5 state=active" in text
-    assert "skill-b: views=3 uses=1 state=idle" in text
+    assert "skill-a: used_count=15 state=active" in text
+    assert "skill-b: used_count=4 state=idle" in text
     assert output["ok"] is True
 
 
