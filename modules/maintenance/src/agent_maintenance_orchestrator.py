@@ -235,7 +235,7 @@ class SkillsMaintenanceAgent(ISkillsMaintenanceAggregate):
             ok=True,
             verb=op.value,
             exit_code=0,
-            records=tuple(r.name for r in report),
+            records=report,
             root=root,
         )
 
