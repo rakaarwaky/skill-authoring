@@ -15,11 +15,6 @@ import tempfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from maintenance.src.agent_maintenance_orchestrator import (
-    SkillsMaintenanceAgent,
-)
-from maintenance.src.capabilities_skills_prune import SkillsPrune
-from maintenance.src.capabilities_skills_usage import SkillsObservabilityUsage
 from shared.src.maintenance.taxonomy_maintenance_request import (
     MaintenanceRequest,
 )
@@ -28,6 +23,12 @@ from shared.src.maintenance.taxonomy_maintenance_response import (
 )
 from shared.src.maintenance.utility_lifecycle_support import write_record
 from shared.src.maintenance.utility_skills_mutation import archive_root
+
+from maintenance.src.agent_maintenance_orchestrator import (
+    SkillsMaintenanceAgent,
+)
+from maintenance.src.capabilities_skills_prune import SkillsPrune
+from maintenance.src.capabilities_skills_usage import SkillsObservabilityUsage
 
 # The archive tree is a shared global (~/.agents/skills/.archive); tests must
 # clean up their category dirs so cases do not collide on the same slot.
@@ -232,7 +233,6 @@ def test_scan_sessions_writes_session_records(tmp_path) -> None:
 
 def test_scan_sessions_usage_action_writes_usage_not_phrases(tmp_path) -> None:
     """UT-OBS-009: usage's own scan_sessions + write_usage writes usage.json, not phrase.json."""
-    from shared.src.observability.taxonomy_observability_entity import ScanResult
 
     usage = SkillsObservabilityUsage()
     run_dir = str(tmp_path / "run")
@@ -488,3 +488,243 @@ def test_agent_usage_handler_routes_to_capability(tmp_path) -> None:
     )
     assert result.ok
     assert result.message.startswith("Usage scanned")
+
+
+# ── Status orchestrator-path regression tests ─────────────────────────
+
+
+class _FakeUsageForStatus:
+    """Minimal ISkillsUsageProtocol fake that returns real TelemetryRows."""
+
+    def __init__(self, rows):
+        self._rows = rows
+
+    def scan_sessions(self, grok_home, run_dir):
+        from shared.src.observability.taxonomy_observability_entity import ScanResult
+        return ScanResult(records=(), sessions_seen=0)
+
+    def write_usage(self, grok_home, run_dir, records):
+        return []
+
+    def fold_used_count_into_usage(self, grok_home, run_dir, records):
+        pass
+
+    def seed_record_if_missing(self, skill, root):
+        pass
+
+    def reanchor_clock(self, skill, root):
+        pass
+
+    def curated_report(self, root):
+        return self._rows
+
+    def record_use(self, skill, root):
+        pass
+
+
+def _make_rows():
+    from shared.src.design.taxonomy_design_vo import TelemetryRow
+    return (
+        TelemetryRow(
+            name="skill-a", state="active", pinned=False,
+            created_by="agent", created_at=None, first_seen_at=None,
+            last_activity_at=None, archived_at=None, used_count=3,
+            activity_window_start=None,
+        ),
+        TelemetryRow(
+            name="skill-b", state="stale", pinned=True,
+            created_by="agent", created_at=None, first_seen_at=None,
+            last_activity_at=None, archived_at=None, used_count=0,
+            activity_window_start=None,
+        ),
+    )
+
+
+def test_status_orchestrator_path_carries_telemetry_rows(tmp_path) -> None:
+    """UT-MAINT-STATUS-001: _execute_status returns full TelemetryRow objects in records.
+
+    Regression: records used to be ``tuple(r.name for r in report)`` — bare
+    strings — so the CLI/MCP renderers fell through to ``getattr`` defaults
+    and printed ``unknown: active`` for every skill.
+    """
+    from shared.src.design.taxonomy_design_vo import TelemetryRow
+
+    rows = _make_rows()
+    agent = SkillsMaintenanceAgent(usage=_FakeUsageForStatus(rows))
+    result = agent.execute(MaintenanceRequest(verb="status", root=str(tmp_path)))
+
+    assert result.ok is True
+    assert len(result.records) == 2
+    # Every record must be a TelemetryRow, not a bare string.
+    for rec in result.records:
+        assert isinstance(rec, TelemetryRow)
+    row_a = result.records[0]
+    row_b = result.records[1]
+    assert isinstance(row_a, TelemetryRow)
+    assert isinstance(row_b, TelemetryRow)
+    assert row_a.name == "skill-a"
+    assert row_a.state == "active"
+    assert row_a.pinned is False
+    assert row_b.name == "skill-b"
+    assert row_b.state == "stale"
+    assert row_b.pinned is True
+
+
+def test_status_cli_render_shows_state_and_pinned(tmp_path, capsys) -> None:
+    """UT-MAINT-STATUS-002: CLI _render_status shows 'name: state (pinned)' rows.
+
+    Runs the full orchestrator path (SkillsMaintenanceAgent →
+    MaintenanceResponse → _maintenance_response_to_result → SkillsResult →
+    _render_status) and asserts the rendered text carries real state/pinned
+    instead of the old ``unknown: active``.
+    """
+    from root_skills_container import _maintenance_response_to_result
+    from shared.src.design.taxonomy_design_request import SkillsOp
+
+    rows = _make_rows()
+    agent = SkillsMaintenanceAgent(usage=_FakeUsageForStatus(rows))
+    response = agent.execute(MaintenanceRequest(verb="status", root=str(tmp_path)))
+
+    # Use the real conversion helper so the test covers the actual seam.
+    skills_result = _maintenance_response_to_result(response, SkillsOp.STATUS)
+
+    # Invoke the CLI renderer directly.
+    from cli.src.surface_skills_command import _render_status
+
+    exit_code = _render_status(skills_result)
+    captured = capsys.readouterr()
+
+    assert exit_code == 0
+    assert "skill-a: active" in captured.out
+    assert "skill-b: stale (pinned)" in captured.out
+    # The old buggy output would have been "unknown: active" for both rows.
+    assert "unknown" not in captured.out
+
+
+def test_status_mcp_render_shows_state_and_pinned(tmp_path) -> None:
+    """UT-MAINT-STATUS-003: MCP _render_status_records shows 'name: state (pinned)'.
+
+    Regression for the MCP side: the adapter's _render_status_records must
+    render real TelemetryRow data, not fall through to string defaults.
+    """
+    from mcp.src.surface_mcp_command import SkillsMcpAdapter
+    from shared.src.design.taxonomy_design_request import SkillsOp
+    from shared.src.design.taxonomy_design_response import SkillsResult
+
+    rows = _make_rows()
+    result = SkillsResult(ok=True, op=SkillsOp.STATUS, records=rows)
+
+    # _render_status_records is a @staticmethod — call on the class directly.
+    text = SkillsMcpAdapter._render_status_records(result.records)
+    assert "skill-a: active" in text
+    assert "skill-b: stale (pinned)" in text
+    assert "unknown" not in text
+
+
+# ── usage.json writer normalisation tests ─────────────────────────────
+
+
+def test_write_usage_writes_indented_json(tmp_path, monkeypatch) -> None:
+    """UT-MAINT-USAGE-WRITE-001: pack usage.json writer emits indent-2 multi-line output.
+
+    After the writer normalisation, every ``json.dump`` of the pack
+    ``usage.json`` must use ``indent=2`` so the file is human-readable
+    and diff-friendly. Compact single-line output must not appear.
+    """
+    from shared.src.maintenance.utility_lifecycle_support import write_record
+
+    pack_root = tmp_path / "pack"
+    pack_root.mkdir()
+    skill_dir = pack_root / "testcat" / "my-skill"
+    skill_dir.mkdir(parents=True)
+    (skill_dir / "SKILL.md").write_text("---\nname: my-skill\n---\n")
+
+    write_record(skill_dir, {"state": "active", "pinned": False}, pack_root)
+
+    usage_file = pack_root / "usage.json"
+    assert usage_file.is_file()
+    text = usage_file.read_text()
+    # Must be multi-line (indent-2), not a single compact line.
+    assert "\n  " in text, "usage.json must be indented multi-line, not compact"
+    # Must have a trailing newline.
+    assert text.endswith("\n"), "usage.json must end with a trailing newline"
+    # Must be valid JSON that round-trips.
+    data = json.loads(text)
+    assert "items" in data
+    assert any(i["name"] == "my-skill" for i in data["items"])
+
+
+def test_write_usage_idempotent(tmp_path, monkeypatch) -> None:
+    """UT-MAINT-USAGE-WRITE-002: writing usage.json twice yields byte-identical files.
+
+    The writer is idempotent: running the fold/write twice on the same
+    data must produce a byte-identical file (no drift in key order or
+    whitespace between runs).
+    """
+    from shared.src.maintenance.utility_lifecycle_support import write_record
+
+    pack_root = tmp_path / "pack"
+    pack_root.mkdir()
+    skill_dir = pack_root / "testcat" / "idem-skill"
+    skill_dir.mkdir(parents=True)
+    (skill_dir / "SKILL.md").write_text("---\nname: idem-skill\n---\n")
+
+    record = {"state": "active", "pinned": False, "used_count": 7}
+    write_record(skill_dir, record, pack_root)
+    first_bytes = (pack_root / "usage.json").read_bytes()
+
+    # Second write with the same record — must be byte-identical.
+    write_record(skill_dir, record, pack_root)
+    second_bytes = (pack_root / "usage.json").read_bytes()
+
+    assert first_bytes == second_bytes, "usage.json write must be idempotent"
+
+
+def test_set_field_writes_indented_usage_json(tmp_path) -> None:
+    """UT-MAINT-USAGE-WRITE-003: set_field (SkillsPiner path) emits indent-2 usage.json.
+
+    Covers the utility_common_skills._write_usage writer, used by
+    set_field → SkillsPiner.pin/unpin. Distinct from the
+    utility_lifecycle_support._atomic_write_json path covered by
+    UT-MAINT-USAGE-WRITE-001/002.
+    """
+    from shared.src.common.utility_common_skills import set_field
+
+    pack_root = tmp_path / "pack"
+    pack_root.mkdir()
+    skill_dir = pack_root / "testcat" / "pin-skill"
+    skill_dir.mkdir(parents=True)
+    (skill_dir / "SKILL.md").write_text("---\nname: pin-skill\n---\n")
+
+    set_field(skill_dir, "pinned", True, pack_root)
+
+    usage_file = pack_root / "usage.json"
+    assert usage_file.is_file()
+    text = usage_file.read_text()
+    # Must be multi-line (indent-2), not a single compact line.
+    assert "\n  " in text, "set_field usage.json must be indented multi-line"
+    # Must have a trailing newline.
+    assert text.endswith("\n"), "set_field usage.json must end with a trailing newline"
+    # Must round-trip via json.loads with the expected value.
+    data = json.loads(text)
+    rec = next(i for i in data["items"] if i["name"] == "pin-skill")
+    assert rec["pinned"] is True
+
+
+def test_set_field_idempotent(tmp_path) -> None:
+    """UT-MAINT-USAGE-WRITE-004: set_field writing twice yields byte-identical files."""
+    from shared.src.common.utility_common_skills import set_field
+
+    pack_root = tmp_path / "pack"
+    pack_root.mkdir()
+    skill_dir = pack_root / "testcat" / "idem-pin"
+    skill_dir.mkdir(parents=True)
+    (skill_dir / "SKILL.md").write_text("---\nname: idem-pin\n---\n")
+
+    set_field(skill_dir, "pinned", True, pack_root)
+    first_bytes = (pack_root / "usage.json").read_bytes()
+
+    set_field(skill_dir, "pinned", True, pack_root)
+    second_bytes = (pack_root / "usage.json").read_bytes()
+
+    assert first_bytes == second_bytes, "set_field usage.json write must be idempotent"
