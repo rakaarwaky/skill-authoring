@@ -164,25 +164,6 @@ The storage feature implements archiver, restore, and exporter capabilities behi
 2. Skill-design moves the skill to the archive tree with a manifest record.
 3. It verifies blob digests and reports success.
 
-### PR-SKILLDESIGN-007: observability
-<!-- Tier P2: observability entry (retired module — usage capability lives in maintenance). -->
-
-#### User Stories
-
-| As a | I want | So that | Priority |
-|------|--------|---------|----------|
-| Skill owner | Scan sessions and fold usage analytics into the pack | Repeated usage patterns surface in `usage.json` | Maintenance capability owns session scan + usage fold |
-
-#### Proposed Solution
-
-The observability module (`modules/observability`) is retired. The usage capability (`SkillsObservabilityUsage`) now lives in `modules/maintenance/src/capabilties_skills_usage.py` and owns `scan_sessions`, `write_usage`, `fold_used_count_into_usage`, and the lifecycle verbs (`seed`, `reanchor`, `curated_report`, `record_use`). Phrases and memory mining are out of scope and removed. The maintenance agent routes `USAGE` and `STATUS` ops to this capability.
-
-#### Main User Flow
-
-1. User invokes `sac usage`.
-2. The maintenance agent calls `scan_sessions` (30-day window, `.session/` records, `manifest.json`), then `write_usage` + `fold_used_count_into_usage`.
-3. The scan writes session records and the pack `usage.json` is updated with analytics.
-
 ## Reference
 
 | Artifact     | Purpose                                          | Link |
