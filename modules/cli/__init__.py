@@ -1,2 +1,1 @@
 """Skills CLI surface layer."""
-

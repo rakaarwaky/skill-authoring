@@ -1,4 +1,5 @@
 """Acceptance tests: business requirements the discovery feature must meet."""
+
 from __future__ import annotations
 
 import sys
@@ -19,15 +20,15 @@ from capabilities_discovery_finder import SkillsDiscover
 from capabilities_discovery_lister import SkillsLister
 from capabilities_discovery_reader import SkillsPackReader
 
-from shared.src.design.taxonomy_design_response import (
-    SkillsExitCode,  # type: ignore[assignment]
-)
-from shared.src.discovery.taxonomy_discovery_request import (
+from discovery.src.taxonomy_discovery_request import (
     DiscoveryRequest,
     DiscoveryRoot,
     DiscoveryVerb,
 )
-from shared.src.discovery.taxonomy_discovery_vo import SkillsBm25fRanker
+from discovery.src.taxonomy_discovery_vo import SkillsBm25fRanker
+from shared.src.taxonomy_design_response import (
+    SkillsExitCode,  # type: ignore[assignment]
+)
 
 
 def _agent(root: Path) -> SkillsDiscoveryAgent:

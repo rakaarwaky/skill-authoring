@@ -39,7 +39,7 @@ from mcp.types import (
 from mcp.types import (
     Tool as _Tool,
 )
-from shared.src.storage.utility_path_bootstrap import bootstrap_ns_roots
+from shared.src.utility_path_bootstrap import bootstrap_ns_roots
 
 # Evict the installed mcp package from sys.modules so that re-adding modules/
 # to the path lets `from mcp.src...` (used by root_cli_entry) resolve to

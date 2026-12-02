@@ -22,33 +22,33 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from shared.src.common.taxonomy_common_constant import (
+from discovery.src.contract_discovery_protocol import (
+    ISkillsCatalogProtocol,
+    ISkillsDiscoverProtocol,
+)
+from discovery.src.taxonomy_discovery_request import (
+    DiscoveryQuery,
+    DiscoveryRoot,
+)
+from discovery.src.taxonomy_discovery_vo import (
+    BM25FHit,
+    SkillsBm25fRanker,
+    tokenize,
+)
+from shared.src.taxonomy_common_constant import (
     CATALOG_FILENAME,
     DRIFT_WARNING,
 )
-from shared.src.common.taxonomy_common_error import (
+from shared.src.taxonomy_common_error import (
     SkillsUsageError,
 )
-from shared.src.common.taxonomy_common_vo import (
+from shared.src.taxonomy_common_vo import (
     DiscoveryMatch,
     DiscoveryResult,
     _Row,
     map_to_legacy_score,
 )
-from shared.src.discovery.contract_discovery_protocol import (
-    ISkillsCatalogProtocol,
-    ISkillsDiscoverProtocol,
-)
-from shared.src.discovery.taxonomy_discovery_request import (
-    DiscoveryQuery,
-    DiscoveryRoot,
-)
-from shared.src.discovery.taxonomy_discovery_vo import (
-    BM25FHit,
-    SkillsBm25fRanker,
-    tokenize,
-)
-from shared.src.discovery.utility_discovery_core import skill_entries
+from shared.src.utility_discovery_core import skill_entries
 
 __all__ = ["SkillsDiscover"]
 
@@ -85,7 +85,9 @@ class SkillsDiscover(ISkillsDiscoverProtocol):
         self._ranker = ranker
 
     # ─── Block 2: Module Contract ───
-    def discover(self, query: DiscoveryQuery, root: DiscoveryRoot, limit: int) -> DiscoveryResult:
+    def discover(
+        self, query: DiscoveryQuery, root: DiscoveryRoot, limit: int
+    ) -> DiscoveryResult:
         """Return the top ``limit`` matches for ``query`` (BM25F)."""
         tokens = tokenize(query)
         if not tokens:
@@ -118,23 +120,33 @@ class SkillsDiscover(ISkillsDiscoverProtocol):
         return self._ranker.rank(rows, tokens)
 
     # ─── Block 3: Module Helpers ───
-    def _rows_or_fallback(
-        self, skills_root: Path
-    ) -> tuple[list[_Row], str, str]:
+    def _rows_or_fallback(self, skills_root: Path) -> tuple[list[_Row], str, str]:
         """Load catalog rows from catalog.json; on missing/stale, fall back to tree scan."""
         path = skills_root / CATALOG_FILENAME
         text = self._catalog.read(DiscoveryRoot(skills_root))
         if not text:
-            return tree_scan_rows(skills_root), DRIFT_WARNING, f"Catalog missing: {path}"
+            return (
+                tree_scan_rows(skills_root),
+                DRIFT_WARNING,
+                f"Catalog missing: {path}",
+            )
 
         try:
             data = json.loads(text)
         except json.JSONDecodeError:
-            return tree_scan_rows(skills_root), DRIFT_WARNING, f"Catalog corrupt: {path}"
+            return (
+                tree_scan_rows(skills_root),
+                DRIFT_WARNING,
+                f"Catalog corrupt: {path}",
+            )
 
         skills = data.get("skills") if isinstance(data, dict) else None
         if not isinstance(skills, list):
-            return tree_scan_rows(skills_root), DRIFT_WARNING, f"Catalog corrupt: {path}"
+            return (
+                tree_scan_rows(skills_root),
+                DRIFT_WARNING,
+                f"Catalog corrupt: {path}",
+            )
 
         rows: list[_Row] = []
         for item in skills:

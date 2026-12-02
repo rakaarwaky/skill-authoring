@@ -17,26 +17,26 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from shared.src.common.taxonomy_common_constant import (
+from design.src.taxonomy_design_vo import (
+    NewCategoryPlan,
+    SkillCreatePlan,
+)
+from shared.src.contract_design_protocol import (
+    ISkillsCreatorProtocol,
+)
+from shared.src.taxonomy_common_constant import (
     CATEGORY_DESCRIPTION_FILENAME,
 )
-from shared.src.common.taxonomy_common_vo import (
+from shared.src.taxonomy_common_vo import (
     CategoryName,
     SkillName,
     SkillsRoot,
 )
-from shared.src.common.utility_common_skills import (
+from shared.src.utility_common_skills import (
     assert_within_root,
     validate_category_name,
 )
-from shared.src.design.contract_design_protocol import (
-    ISkillsCreatorProtocol,
-)
-from shared.src.design.taxonomy_design_vo import (
-    NewCategoryPlan,
-    SkillCreatePlan,
-)
-from shared.src.maintenance.utility_skills_mutation import (
+from shared.src.utility_skills_mutation import (
     write_category_description,
 )
 

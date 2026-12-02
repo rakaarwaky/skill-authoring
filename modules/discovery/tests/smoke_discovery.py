@@ -1,4 +1,5 @@
 """Smoke test: the discovery agent boots and routes an op end to end."""
+
 from __future__ import annotations
 
 import sys
@@ -19,12 +20,12 @@ from capabilities_discovery_finder import SkillsDiscover
 from capabilities_discovery_lister import SkillsLister
 from capabilities_discovery_reader import SkillsPackReader
 
-from shared.src.discovery.taxonomy_discovery_request import (
+from discovery.src.taxonomy_discovery_request import (
     DiscoveryRequest,
     DiscoveryRoot,
     DiscoveryVerb,
 )
-from shared.src.discovery.taxonomy_discovery_vo import SkillsBm25fRanker
+from discovery.src.taxonomy_discovery_vo import SkillsBm25fRanker
 
 
 def test_agent_boots_and_routes(tmp_path):

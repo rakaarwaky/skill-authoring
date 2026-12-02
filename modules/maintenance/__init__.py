@@ -1,16 +1,3 @@
-"""Maintenance surface layer (AES surface layer).
-
-Re-exports the maintenance agent and its capabilities so the package
-surface and the command modules share one implementation — no
-duplication between the barrel and the modules.
-"""
-
-from .src.agent_maintenance_orchestrator import SkillsMaintenanceAgent
-from .src.capabilities_skills_prune import SkillsPrune
-
-__all__ = ["SkillsMaintenanceAgent", "SkillsPrune"]
-
-_layer_symbols = {
-    "SkillsMaintenanceAgent": SkillsMaintenanceAgent,
-    "SkillsPrune": SkillsPrune,
-}
+"""Maintenance feature crate: flat layers in src/ (agent, capabilities,
+contract, taxonomy, utility, root) — re-declared via the flat src/ tree
+on sys.path. No eager re-exports here (matches the other feature crates)."""

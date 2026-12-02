@@ -9,17 +9,18 @@ import re
 from pathlib import Path
 
 import pytest
-from shared.src.common.taxonomy_common_constant import EXIT_USAGE
-from shared.src.common.taxonomy_common_error import SkillNotFoundError
-from shared.src.common.taxonomy_common_vo import SkillsRoot
-from shared.src.storage.contract_storage_aggregate import (
-    ISkillsStorageAggregate,
-)
-from shared.src.storage.taxonomy_storage_request import StorageRequest, StorageVerb
+
+from shared.src.taxonomy_common_constant import EXIT_USAGE
+from shared.src.taxonomy_common_error import SkillNotFoundError
+from shared.src.taxonomy_common_vo import SkillsRoot
 from storage.src.agent_storage_orchestrator import SkillsStorageAgent
 from storage.src.capabilities_skills_archiver import SkillsArchiver
 from storage.src.capabilities_skills_exporter import SkillsExporter
 from storage.src.capabilities_skills_restore import SkillsRestore
+from storage.src.contract_storage_aggregate import (
+    ISkillsStorageAggregate,
+)
+from storage.src.taxonomy_storage_request import StorageRequest, StorageVerb
 
 
 class _FakeVerb:

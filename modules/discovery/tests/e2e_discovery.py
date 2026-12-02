@@ -1,4 +1,5 @@
 """E2E tests: full request lifecycle over a real skills tree."""
+
 from __future__ import annotations
 
 import sys
@@ -19,13 +20,13 @@ from capabilities_discovery_finder import SkillsDiscover
 from capabilities_discovery_lister import SkillsLister
 from capabilities_discovery_reader import SkillsPackReader
 
-from shared.src.discovery.taxonomy_discovery_request import (
+from discovery.src.taxonomy_discovery_request import (
     DiscoveryQuery,
     DiscoveryRequest,
     DiscoveryRoot,
     DiscoveryVerb,
 )
-from shared.src.discovery.taxonomy_discovery_vo import SkillsBm25fRanker
+from discovery.src.taxonomy_discovery_vo import SkillsBm25fRanker
 
 
 def _seed_skills(tmp_path: Path) -> None:
@@ -55,7 +56,9 @@ def test_catalog_then_discover_round_trip(tmp_path):
         lister=SkillsLister(tmp_path),
         reader=SkillsPackReader(tmp_path),
     )
-    rebuild = agent.execute(DiscoveryRequest(verb=DiscoveryVerb.CATALOG, root=DiscoveryRoot(tmp_path)))
+    rebuild = agent.execute(
+        DiscoveryRequest(verb=DiscoveryVerb.CATALOG, root=DiscoveryRoot(tmp_path))
+    )
     assert rebuild.ok is True
     search = agent.execute(
         DiscoveryRequest(

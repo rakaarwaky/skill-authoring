@@ -6,6 +6,7 @@ on the path so the orchestrator-owned composition root
 Each tree bootstraps only its own namespace root — no shared skill
 package dir exists any more (AES702 independent packages).
 """
+
 import sys
 import types
 from pathlib import Path
@@ -58,11 +59,25 @@ for _feature_dir in sorted(_MOD_ROOT.glob("*")):
 # of which conftest loads first or which ``shared`` package wins import.
 try:
     import shared.src as _shared_src_pkg
+
     _src_dirs = [
         _MOD_ROOT / "shared" / "src",
         _REPO_ROOT / "modules" / "shared" / "src",
-        _REPO_ROOT / "skills" / "skill-authoring" / "skill-design" / "tools" / "modules" / "shared" / "src",
-        _REPO_ROOT / "skills" / "skill-authoring" / "skill-design" / "modules" / "shared" / "src",
+        _REPO_ROOT
+        / "skills"
+        / "skill-authoring"
+        / "skill-design"
+        / "tools"
+        / "modules"
+        / "shared"
+        / "src",
+        _REPO_ROOT
+        / "skills"
+        / "skill-authoring"
+        / "skill-design"
+        / "modules"
+        / "shared"
+        / "src",
     ]
     for _ext in _src_dirs:
         if _ext.is_dir() and str(_ext) not in _shared_src_pkg.__path__:
@@ -75,11 +90,25 @@ except ImportError:
 # resolve regardless of which tree's ``cli`` package wins import.
 try:
     import cli.src as _cli_src_pkg
+
     _cli_src_dirs = [
         _MOD_ROOT / "cli" / "src",
         _REPO_ROOT / "modules" / "cli" / "src",
-        _REPO_ROOT / "skills" / "skill-authoring" / "skill-design" / "tools" / "modules" / "cli" / "src",
-        _REPO_ROOT / "skills" / "skill-authoring" / "skill-design" / "modules" / "cli" / "src",
+        _REPO_ROOT
+        / "skills"
+        / "skill-authoring"
+        / "skill-design"
+        / "tools"
+        / "modules"
+        / "cli"
+        / "src",
+        _REPO_ROOT
+        / "skills"
+        / "skill-authoring"
+        / "skill-design"
+        / "modules"
+        / "cli"
+        / "src",
     ]
     for _ext in _cli_src_dirs:
         if _ext.is_dir() and str(_ext) not in _cli_src_pkg.__path__:

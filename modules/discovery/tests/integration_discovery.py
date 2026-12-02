@@ -1,4 +1,5 @@
 """Integration tests: DI wiring of the discovery agent over real pack trees."""
+
 from __future__ import annotations
 
 import sys
@@ -19,13 +20,13 @@ from capabilities_discovery_finder import SkillsDiscover
 from capabilities_discovery_lister import SkillsLister
 from capabilities_discovery_reader import SkillsPackReader
 
-from shared.src.discovery.taxonomy_discovery_request import (
+from discovery.src.taxonomy_discovery_request import (
     DiscoveryQuery,
     DiscoveryRequest,
     DiscoveryRoot,
     DiscoveryVerb,
 )
-from shared.src.discovery.taxonomy_discovery_vo import SkillsBm25fRanker
+from discovery.src.taxonomy_discovery_vo import SkillsBm25fRanker
 
 
 def _make_agent(root: Path) -> SkillsDiscoveryAgent:
@@ -34,7 +35,10 @@ def _make_agent(root: Path) -> SkillsDiscoveryAgent:
     lister = SkillsLister(root)
     reader = SkillsPackReader(root)
     return SkillsDiscoveryAgent(
-        catalog=catalog, discover=discover, lister=lister, reader=reader,
+        catalog=catalog,
+        discover=discover,
+        lister=lister,
+        reader=reader,
     )
 
 
@@ -107,7 +111,9 @@ def test_show_skill_ambiguous_exact_match_returns_none(tmp_path):
             encoding="utf-8",
         )
     reader = SkillsPackReader(tmp_path)
-    assert reader.show_skill(DiscoveryQuery("fetch"), root=DiscoveryRoot(tmp_path)) is None
+    assert (
+        reader.show_skill(DiscoveryQuery("fetch"), root=DiscoveryRoot(tmp_path)) is None
+    )
 
 
 def test_read_ambiguous_exact_match_agent_exit_1(tmp_path):
@@ -162,9 +168,7 @@ def test_show_skill_single_prefix_match_returns_content(tmp_path):
         encoding="utf-8",
     )
     reader = SkillsPackReader(tmp_path)
-    content = reader.show_skill(
-        DiscoveryQuery("fetch"), root=DiscoveryRoot(tmp_path)
-    )
+    content = reader.show_skill(DiscoveryQuery("fetch"), root=DiscoveryRoot(tmp_path))
     assert content is not None
     assert "Fetch web pages" in str(content)
 
@@ -179,7 +183,9 @@ def test_show_skill_ambiguous_prefix_match_returns_none(tmp_path):
             encoding="utf-8",
         )
     reader = SkillsPackReader(tmp_path)
-    assert reader.show_skill(DiscoveryQuery("fetch"), root=DiscoveryRoot(tmp_path)) is None
+    assert (
+        reader.show_skill(DiscoveryQuery("fetch"), root=DiscoveryRoot(tmp_path)) is None
+    )
 
 
 def test_list_skills_root_override(tmp_path):
@@ -195,6 +201,8 @@ def test_list_skills_root_override(tmp_path):
     assert len(records) == 1
     assert records[0].name == "fetch"
     assert records[0].path == tmp_path / "other" / "automation" / "fetch" / "SKILL.md"
+
+
 def test_list_skills_empty_pack(tmp_path):
     """INT-DISCOVERY-008: empty pack returns empty record sequence."""
     lister = SkillsLister(tmp_path)

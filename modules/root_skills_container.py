@@ -42,52 +42,52 @@ if str(_MODULES_ROOT) not in _sys.path:
 from pathlib import Path
 
 from design.src.root_design_container import create_design_feature
-from discovery.src.root_discovery_container import create_discovery_feature
-from maintenance.src.root_maintenance_container import (
-    create_maintenance_feature,
-)
-from shared.src.common.utility_common_skills import default_pack_root
-from shared.src.design.contract_design_aggregate import ISkillsAggregate
-from shared.src.design.contract_design_protocol import (
-    ISkillsCreatorProtocol,
-    ISkillsLinterProtocol,
-)
-from shared.src.design.taxonomy_design_request import (
-    SkillsOp,
-    SkillsRequest,
-)
-from shared.src.design.taxonomy_design_response import SkillsResult
-from shared.src.discovery.contract_discovery_protocol import (
+from discovery.src.contract_discovery_protocol import (
     ISkillsCatalogProtocol,
     ISkillsDiscoverProtocol,
     ISkillsListerProtocol,
     ISkillsReaderProtocol,
 )
-from shared.src.discovery.taxonomy_discovery_request import (
+from discovery.src.root_discovery_container import create_discovery_feature
+from discovery.src.taxonomy_discovery_request import (
     DiscoveryQuery,
     DiscoveryRequest,
     DiscoveryRoot,
     DiscoveryVerb,
 )
-from shared.src.discovery.taxonomy_discovery_response import DiscoveryResponse
-from shared.src.maintenance.contract_maintenance_protocol import (
+from discovery.src.taxonomy_discovery_response import DiscoveryResponse
+from maintenance.src.contract_maintenance_protocol import (
     ISkillsMoverProtocol,
 )
-from shared.src.maintenance.taxonomy_maintenance_request import (
+from maintenance.src.root_maintenance_container import (
+    create_maintenance_feature,
+)
+from maintenance.src.taxonomy_maintenance_request import (
     MaintenanceRequest,
     MaintenanceVerb,
 )
-from shared.src.maintenance.taxonomy_maintenance_response import (
+from maintenance.src.taxonomy_maintenance_response import (
     MaintenanceResponse,
 )
-from shared.src.storage.contract_storage_protocol import ISkillsArchiverProtocol
-from shared.src.storage.taxonomy_storage_request import (
+from shared.src.contract_design_aggregate import ISkillsAggregate
+from shared.src.contract_design_protocol import (
+    ISkillsCreatorProtocol,
+    ISkillsLinterProtocol,
+)
+from shared.src.taxonomy_design_request import (
+    SkillsOp,
+    SkillsRequest,
+)
+from shared.src.taxonomy_design_response import SkillsResult
+from shared.src.utility_common_skills import default_pack_root
+from storage.src.capabilities_skills_restore import SkillsRestore
+from storage.src.contract_storage_protocol import ISkillsArchiverProtocol
+from storage.src.root_storage_container import create_storage_feature
+from storage.src.taxonomy_storage_request import (
     StorageRequest,
     StorageVerb,
 )
-from shared.src.storage.taxonomy_storage_response import StorageResponse
-from storage.src.capabilities_skills_restore import SkillsRestore
-from storage.src.root_storage_container import create_storage_feature
+from storage.src.taxonomy_storage_response import StorageResponse
 
 __all__ = [
     "default_aggregate",
@@ -233,9 +233,7 @@ def _maintenance_response_to_result(
     )
 
 
-def _storage_response_to_result(
-    sresp: StorageResponse, op: SkillsOp
-) -> SkillsResult:
+def _storage_response_to_result(sresp: StorageResponse, op: SkillsOp) -> SkillsResult:
     return SkillsResult(
         ok=sresp.ok,
         op=op,

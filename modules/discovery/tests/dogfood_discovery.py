@@ -3,9 +3,9 @@
 Dogfood tests skip when the CLI entry point is unavailable, per the
 AES103 `dogfood_` coverage role.
 """
+
 from __future__ import annotations
 
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -39,7 +39,9 @@ def test_cli_discover_subcommand(tmp_path):
     try:
         import root_skills_container  # noqa: F401
     except ModuleNotFoundError:  # pragma: no cover - requires whole app wired
-        pytest.skip("root_skills_container cannot import discovery capability; CLI entry not functional")
+        pytest.skip(
+            "root_skills_container cannot import discovery capability; CLI entry not functional"
+        )
 
     # The discover verb resolves the pack from $HOME/.agents/skills (or the
     # in-repo skills tree on a CI host). Run it against whatever pack the
@@ -47,15 +49,22 @@ def test_cli_discover_subcommand(tmp_path):
     # ranked skill names the agent uses to pick a follow-up are present.
     proc = subprocess.run(
         [sys.executable, str(entry), "discover", "orchestration"],
-        capture_output=True, text=True, timeout=60, check=False,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
     )
     if proc.returncode != 0:
-        pytest.skip(f"sac discover needs a wired user pack: {proc.stderr.strip()[:200]}")
+        pytest.skip(
+            f"sac discover needs a wired user pack: {proc.stderr.strip()[:200]}"
+        )
     # If no skill matched, the host has no wired pack for this query;
     # the discovery capability is still functional — the empty-result
     # path is covered by unit tests (test_discover_zero_match_returns_empty_list_exit_0).
     if "No matching skills found" in proc.stdout:
-        pytest.skip("no matching skills on this host — empty-result path covered by unit tests")
+        pytest.skip(
+            "no matching skills on this host — empty-result path covered by unit tests"
+        )
     # The CLI renders one line per ranked skill (name + when-to-use).
     # On a host with a wired pack, at least the query term or a skill name
     # should appear in stdout.

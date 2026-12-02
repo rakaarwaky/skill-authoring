@@ -1,0 +1,8 @@
+[lint.isort]
+known-first-party = [
+    "design", "discovery", "maintenance", "storage", "cli", "mcp",
+    "shared", "root_cli_entry", "root_mcp_entry", "root_skills_container",
+]
+
+[lint]
+select = ["I001"]

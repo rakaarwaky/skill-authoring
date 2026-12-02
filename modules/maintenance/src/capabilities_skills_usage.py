@@ -21,10 +21,25 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import unquote
 
-from shared.src.common.taxonomy_common_vo import SkillsRoot
-from shared.src.common.utility_common_skills import iter_skill_mds
-from shared.src.design.taxonomy_design_vo import TelemetryRow
-from shared.src.maintenance.utility_lifecycle_support import (
+from design.src.taxonomy_design_vo import TelemetryRow
+from maintenance.src.contract_observability_protocol import (
+    ISkillsUsageProtocol,
+)
+from maintenance.src.taxonomy_observability_entity import (
+    ScanResult,
+    TraceSessionRecord,
+)
+from maintenance.src.taxonomy_observability_vo import (
+    GrokHome,
+    TraceRunDir,
+)
+from maintenance.src.utility_observability_run_dir import clear_run_dir
+from maintenance.src.utility_observability_usage import (
+    load_usage_sidecar,
+)
+from shared.src.taxonomy_common_vo import SkillsRoot
+from shared.src.utility_common_skills import iter_skill_mds
+from shared.src.utility_lifecycle_support import (
     DEFAULT_STATE,
     FIELDS,
     _baseline_record,
@@ -35,21 +50,6 @@ from shared.src.maintenance.utility_lifecycle_support import (
     _with_lock,
     _write_usage,
     pack_usage_path,
-)
-from shared.src.observability.contract_observability_protocol import (
-    ISkillsUsageProtocol,
-)
-from shared.src.observability.taxonomy_observability_entity import (
-    ScanResult,
-    TraceSessionRecord,
-)
-from shared.src.observability.taxonomy_observability_vo import (
-    GrokHome,
-    TraceRunDir,
-)
-from shared.src.observability.utility_observability_run_dir import clear_run_dir
-from shared.src.observability.utility_observability_usage import (
-    load_usage_sidecar,
 )
 
 __all__ = ["SkillsObservabilityUsage"]
@@ -150,8 +150,7 @@ class SkillsObservabilityUsage(ISkillsUsageProtocol):
             )
             for r in kept:
                 r["repeated_single_turn"] = bool(
-                    r["human_turns"] == 1
-                    and single[_normalize_str(r["turns"][0])] >= 3
+                    r["human_turns"] == 1 and single[_normalize_str(r["turns"][0])] >= 3
                 )
             kept = [r for r in kept if not r["repeated_single_turn"]]
             kept = [r for r in kept if not r["smoke_test"]]
@@ -428,7 +427,11 @@ class SkillsObservabilityUsage(ISkillsUsageProtocol):
         rows: list[TelemetryRow] = []
         for skill_md in iter_skill_mds(skills_root):
             name = skill_md.parent.name
-            rec = _normalize(_find_item(data, name)) if _find_item(data, name) else _baseline_record()
+            rec = (
+                _normalize(_find_item(data, name))
+                if _find_item(data, name)
+                else _baseline_record()
+            )
             rows.append(
                 TelemetryRow(
                     name=name,
