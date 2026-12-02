@@ -372,7 +372,8 @@ class SkillsObservabilityUsage(ISkillsUsageProtocol):
             "unused_loaded": unused,
         }
         with open(os.path.join(run_dir, "usage.json"), "w", encoding="utf-8") as f:
-            json.dump(usage_data, f, indent=1, ensure_ascii=False)
+            json.dump(usage_data, f, indent=2, ensure_ascii=False)
+            f.write("\n")
         return items
 
     def seed_record_if_missing(self, skill: str, root: SkillsRoot) -> None:

@@ -11,8 +11,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from shared.src.common.taxonomy_common_vo import SkillName
+
+if TYPE_CHECKING:
+    from shared.src.design.taxonomy_design_vo import TelemetryRow
 
 
 @dataclass(frozen=True)
@@ -21,14 +25,15 @@ class MaintenanceResponse:
 
     ``ok``/``verb``/``exit_code``/``message`` form the command contract.
     Payload fields are populated per verb: ``records`` for PRUNE (archived
-    and purged names), ``applied`` for ARCHIVE/RESTORE, ``dry_run`` for PRUNE.
+    and purged names) and STATUS (lifecycle ``TelemetryRow`` objects),
+    ``applied`` for ARCHIVE/RESTORE, ``dry_run`` for PRUNE.
     """
 
     ok: bool
     verb: str
     exit_code: int = 0
     message: str = ""
-    records: tuple[SkillName, ...] = ()
+    records: tuple[SkillName | TelemetryRow, ...] = ()
     applied: bool = False
     dry_run: bool = False
     root: Path | None = None
