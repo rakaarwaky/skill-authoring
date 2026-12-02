@@ -21,7 +21,7 @@ from design.src.taxonomy_design_vo import (
     NewCategoryPlan,
     SkillCreatePlan,
 )
-from shared.src.contract_design_protocol import (
+from design.src.contract_design_protocol import (
     ISkillsCreatorProtocol,
 )
 from shared.src.taxonomy_common_constant import (

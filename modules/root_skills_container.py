@@ -70,7 +70,7 @@ from maintenance.src.taxonomy_maintenance_response import (
     MaintenanceResponse,
 )
 from shared.src.contract_design_aggregate import ISkillsAggregate
-from shared.src.contract_design_protocol import (
+from design.src.contract_design_protocol import (
     ISkillsCreatorProtocol,
     ISkillsLinterProtocol,
 )

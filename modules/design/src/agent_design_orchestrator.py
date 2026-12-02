@@ -14,7 +14,7 @@ from discovery.src.contract_discovery_protocol import (
     ISkillsCatalogProtocol,
 )
 from shared.src.contract_design_aggregate import ISkillsDesignAggregate
-from shared.src.contract_design_protocol import (
+from design.src.contract_design_protocol import (
     ISkillsCreatorProtocol,
     ISkillsLinterProtocol,
 )

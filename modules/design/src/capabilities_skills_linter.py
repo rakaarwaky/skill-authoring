@@ -38,7 +38,7 @@ from design.src.taxonomy_design_vo import (
     is_valid_skill_name,
     issue_message,
 )
-from shared.src.contract_design_protocol import ISkillsLinterProtocol
+from design.src.contract_design_protocol import ISkillsLinterProtocol
 from shared.src.taxonomy_common_constant import (
     ASSETS_MARKER_FILENAME,
     CATALOG_FILENAME,
