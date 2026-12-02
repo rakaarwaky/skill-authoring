@@ -22,10 +22,30 @@ jobs:
       - name: Run lint-arwaky
         run: |
           lint-arwaky-cli scan --format json | tee lint-arwaky-report.json
+          scan_status=${PIPESTATUS[0]}
+          if [ $scan_status -ne 0 ]; then
+            echo "::error::lint-arwaky scan exited with code $scan_status — see output above"
+            exit 1
+          fi
+          echo ""
+          echo "--- Violation details ---"
+          python3 -c "
+          import json
+          d = json.load(open('lint-arwaky-report.json'))
+          rs = d.get('results', [])
+          print('Total violations:', len(rs))
+          for r in rs:
+              loc = r.get('file', '?')
+              if r.get('line'):
+                  loc += ':' + str(r['line'])
+              rule = r.get('rule_id', '?')
+              msg = str(r.get('message', '?'))[:120]
+              print('  ' + rule + ' | ' + loc + ' | ' + msg)
+          "
       - name: Fail on any lint-arwaky violation
         run: |
-          [ -s lint-arwaky-report.json ] || { echo "::error::lint-arwaky produced no JSON report — scan may have failed"; exit 1; }
-          violations=$(python -c 'import json; d=json.load(open("lint-arwaky-report.json")); print(len(d.get("results", [])))')
+          [ -s lint-arwaky-report.json ] || { echo "::error::lint-arwaky produced no JSON report"; exit 1; }
+          violations=$(python3 -c 'import json; d=json.load(open("lint-arwaky-report.json")); print(len(d.get("results", [])))')
           if [ "$violations" -gt 0 ]; then
             echo "::error::lint-arwaky reported $violations violation(s) — CI must stay at 0"
             exit 1
@@ -42,4 +62,5 @@ jobs:
           python-version: "3.12"
       - name: Install deps
         run: pip install pytest
-      - run: python -m pytest
+      - name: Run tests
+        run: python -m pytest -v --tb=short
