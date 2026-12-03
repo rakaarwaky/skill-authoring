@@ -21,7 +21,7 @@ from enum import IntEnum
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from shared.src.taxonomy_design_request import SkillsOp
+from design.src.taxonomy_design_request import SkillsOp
 
 if TYPE_CHECKING:
     # Discovery payloads carry common-layer VO types at type-check time.

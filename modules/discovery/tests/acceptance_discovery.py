@@ -26,7 +26,7 @@ from discovery.src.taxonomy_discovery_request import (
     DiscoveryVerb,
 )
 from discovery.src.taxonomy_discovery_vo import SkillsBm25fRanker
-from shared.src.taxonomy_design_response import (
+from design.src.taxonomy_design_response import (
     SkillsExitCode,  # type: ignore[assignment]
 )
 

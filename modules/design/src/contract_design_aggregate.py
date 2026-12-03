@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from shared.src.taxonomy_design_request import SkillsRequest
-from shared.src.taxonomy_design_response import SkillsResult
+from design.src.taxonomy_design_request import SkillsRequest
+from design.src.taxonomy_design_response import SkillsResult
 
 
 class ISkillsAggregate(ABC):

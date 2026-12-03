@@ -50,7 +50,7 @@ from shared.src.taxonomy_common_entity import (
     SkillEntry,
 )
 from shared.src.taxonomy_common_vo import SkillsRoot
-from shared.src.utility_discovery_core import (
+from discovery.src.utility_discovery_core import (
     category_dirs,
     category_summaries,
     parse_frontmatter,

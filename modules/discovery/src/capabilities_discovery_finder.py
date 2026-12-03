@@ -48,7 +48,7 @@ from shared.src.taxonomy_common_vo import (
     _Row,
     map_to_legacy_score,
 )
-from shared.src.utility_discovery_core import skill_entries
+from discovery.src.utility_discovery_core import skill_entries
 
 __all__ = ["SkillsDiscover"]
 

@@ -47,14 +47,14 @@ from cli.src.utility_logging_setup import (
     err,
     info,
 )
-from shared.src.contract_design_aggregate import ISkillsAggregate
+from design.src.contract_design_aggregate import ISkillsAggregate
 from shared.src.taxonomy_common_error import SkillsUsageError
-from shared.src.taxonomy_design_request import (
+from design.src.taxonomy_design_request import (
     SkillQuery,
     SkillsOp,
     SkillsRequest,
 )
-from shared.src.taxonomy_design_response import (
+from design.src.taxonomy_design_response import (
     SkillsExitCode,
     SkillsResult,
 )

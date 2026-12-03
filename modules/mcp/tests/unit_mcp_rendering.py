@@ -23,10 +23,10 @@ for _ns in (
 from surface_mcp_command import SkillsMcpAdapter
 
 from design.src.taxonomy_design_vo import TelemetryRow
-from shared.src.taxonomy_design_request import (
+from design.src.taxonomy_design_request import (
     SkillsOp,
 )
-from shared.src.taxonomy_design_response import (
+from design.src.taxonomy_design_response import (
     SkillsExitCode,
     SkillsResult,
 )

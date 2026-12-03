@@ -16,7 +16,7 @@ from shared.src.utility_common_skills import (
     find_skill_dir,
     set_field,
 )
-from shared.src.utility_lifecycle_support import default_pack_root
+from maintenance.src.utility_lifecycle_support import default_pack_root
 
 __all__ = ["SkillsPiner"]
 

@@ -35,7 +35,7 @@ from shared.src.utility_common_skills import (
     default_pack_root,
     iter_skill_mds,
 )
-from shared.src.utility_lifecycle_support import (
+from maintenance.src.utility_lifecycle_support import (
     ACTIVE,
     _cron_referenced,
     _parse_iso,

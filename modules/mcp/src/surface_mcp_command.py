@@ -10,14 +10,14 @@ The public entry point is ``SkillsMcpAdapter``.
 
 from __future__ import annotations
 
-from shared.src.contract_design_aggregate import ISkillsAggregate
+from design.src.contract_design_aggregate import ISkillsAggregate
 from shared.src.taxonomy_common_error import SkillsUsageError
-from shared.src.taxonomy_design_request import (
+from design.src.taxonomy_design_request import (
     SkillQuery,
     SkillsOp,
     SkillsRequest,
 )
-from shared.src.taxonomy_design_response import (
+from design.src.taxonomy_design_response import (
     SkillsExitCode,
     SkillsResult,
 )

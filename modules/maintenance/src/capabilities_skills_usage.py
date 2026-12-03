@@ -39,7 +39,7 @@ from maintenance.src.utility_observability_usage import (
 )
 from shared.src.taxonomy_common_vo import SkillsRoot
 from shared.src.utility_common_skills import iter_skill_mds
-from shared.src.utility_lifecycle_support import (
+from maintenance.src.utility_lifecycle_support import (
     DEFAULT_STATE,
     FIELDS,
     _baseline_record,

@@ -69,16 +69,16 @@ from maintenance.src.taxonomy_maintenance_request import (
 from maintenance.src.taxonomy_maintenance_response import (
     MaintenanceResponse,
 )
-from shared.src.contract_design_aggregate import ISkillsAggregate
+from design.src.contract_design_aggregate import ISkillsAggregate
 from design.src.contract_design_protocol import (
     ISkillsCreatorProtocol,
     ISkillsLinterProtocol,
 )
-from shared.src.taxonomy_design_request import (
+from design.src.taxonomy_design_request import (
     SkillsOp,
     SkillsRequest,
 )
-from shared.src.taxonomy_design_response import SkillsResult
+from design.src.taxonomy_design_response import SkillsResult
 from shared.src.utility_common_skills import default_pack_root
 from storage.src.capabilities_skills_restore import SkillsRestore
 from storage.src.contract_storage_protocol import ISkillsArchiverProtocol

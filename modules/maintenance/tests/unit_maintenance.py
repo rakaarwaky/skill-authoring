@@ -26,7 +26,7 @@ from maintenance.src.taxonomy_maintenance_request import (
 from maintenance.src.taxonomy_maintenance_response import (
     MaintenanceResponse,
 )
-from shared.src.utility_lifecycle_support import write_record
+from maintenance.src.utility_lifecycle_support import write_record
 from shared.src.utility_skills_mutation import archive_root
 
 # The archive tree is a shared global (~/.agents/skills/.archive); tests must
@@ -48,7 +48,7 @@ def test_unknown_verb_returns_usage_error() -> None:
 
 def test_excluded_paths_includes_session() -> None:
     """UT-MAINTENANCE-002: .session is excluded from pack lifecycle walks."""
-    from shared.src.utility_lifecycle_support import EXCLUDED_PATHS
+    from maintenance.src.utility_lifecycle_support import EXCLUDED_PATHS
 
     assert ".session" in EXCLUDED_PATHS
 
@@ -458,7 +458,7 @@ def test_record_use_bumps_used_count(tmp_path, monkeypatch) -> None:
 
 def test_baseline_record_defaults() -> None:
     """UT-OBS-010: _baseline_record() returns the canonical default fields."""
-    from shared.src.utility_lifecycle_support import _baseline_record
+    from maintenance.src.utility_lifecycle_support import _baseline_record
 
     rec = _baseline_record()
     assert rec["state"] == "active"
@@ -479,7 +479,7 @@ def test_baseline_record_defaults() -> None:
 
 def test_normalize_preserves_baseline_defaults() -> None:
     """UT-OBS-011: _normalize() keeps missing fields at baseline defaults."""
-    from shared.src.utility_lifecycle_support import (
+    from maintenance.src.utility_lifecycle_support import (
         _baseline_record,
         _normalize,
     )
@@ -637,7 +637,7 @@ def test_status_cli_render_shows_state_and_pinned(tmp_path, capsys) -> None:
     instead of the old ``unknown: active``.
     """
     from root_skills_container import _maintenance_response_to_result
-    from shared.src.taxonomy_design_request import SkillsOp
+    from design.src.taxonomy_design_request import SkillsOp
 
     rows = _make_rows()
     agent = SkillsMaintenanceAgent(usage=_FakeUsageForStatus(rows))
@@ -666,8 +666,8 @@ def test_status_mcp_render_shows_state_and_pinned(tmp_path) -> None:
     render real TelemetryRow data, not fall through to string defaults.
     """
     from mcp.src.surface_mcp_command import SkillsMcpAdapter
-    from shared.src.taxonomy_design_request import SkillsOp
-    from shared.src.taxonomy_design_response import SkillsResult
+    from design.src.taxonomy_design_request import SkillsOp
+    from design.src.taxonomy_design_response import SkillsResult
 
     rows = _make_rows()
     result = SkillsResult(ok=True, op=SkillsOp.STATUS, records=rows)
@@ -689,7 +689,7 @@ def test_write_usage_writes_indented_json(tmp_path, monkeypatch) -> None:
     ``usage.json`` must use ``indent=2`` so the file is human-readable
     and diff-friendly. Compact single-line output must not appear.
     """
-    from shared.src.utility_lifecycle_support import write_record
+    from maintenance.src.utility_lifecycle_support import write_record
 
     pack_root = tmp_path / "pack"
     pack_root.mkdir()
@@ -719,7 +719,7 @@ def test_write_usage_idempotent(tmp_path, monkeypatch) -> None:
     data must produce a byte-identical file (no drift in key order or
     whitespace between runs).
     """
-    from shared.src.utility_lifecycle_support import write_record
+    from maintenance.src.utility_lifecycle_support import write_record
 
     pack_root = tmp_path / "pack"
     pack_root.mkdir()

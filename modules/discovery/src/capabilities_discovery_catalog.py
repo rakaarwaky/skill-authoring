@@ -34,7 +34,7 @@ from shared.src.taxonomy_common_vo import (
     CatalogCheckResult,
     CatalogReport,
 )
-from shared.src.utility_discovery_core import (
+from discovery.src.utility_discovery_core import (
     category_summaries,
     clean_one_line,
     skill_entries,

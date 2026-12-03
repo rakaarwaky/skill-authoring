@@ -33,7 +33,7 @@ from shared.src.utility_common_skills import (
     default_pack_root,
     resolve_skill_dir,
 )
-from shared.src.utility_lifecycle_support import archive_skill
+from maintenance.src.utility_lifecycle_support import archive_skill
 from shared.src.utility_skills_mutation import archive_root
 from storage.src.contract_storage_protocol import (
     ISkillsArchiverProtocol,

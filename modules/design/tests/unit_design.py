@@ -11,8 +11,8 @@ from typing import cast
 
 from design.src.agent_design_orchestrator import SkillsDesignAgent
 from shared.src.taxonomy_common_error import SkillsUsageError
-from shared.src.taxonomy_design_request import SkillsOp, SkillsRequest
-from shared.src.taxonomy_design_response import SkillsExitCode
+from design.src.taxonomy_design_request import SkillsOp, SkillsRequest
+from design.src.taxonomy_design_response import SkillsExitCode
 
 # Canonical valid SKILL.md fixture — single source for the body-shape tests.
 _VALID_SKILL_MD = (
