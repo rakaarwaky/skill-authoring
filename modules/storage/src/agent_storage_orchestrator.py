@@ -9,28 +9,28 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import cast
 
-from shared.src.common.taxonomy_common_constant import (
+from shared.src.taxonomy_common_constant import (
     EXIT_ISSUES_FOUND,
     EXIT_USAGE,
 )
-from shared.src.common.taxonomy_common_error import (
+from shared.src.taxonomy_common_error import (
     SkillsError,
     SkillsRootError,
 )
-from shared.src.storage.contract_storage_aggregate import (
+from storage.src.contract_storage_aggregate import (
     ISkillsStorageAggregate,
 )
-from shared.src.storage.contract_storage_protocol import (
+from storage.src.contract_storage_protocol import (
     ISkillsArchiverProtocol,
     ISkillsExportProtocol,
     ISkillsRestoreProtocol,
 )
-from shared.src.storage.taxonomy_storage_request import (
+from storage.src.taxonomy_storage_request import (
     SkillsRoot,
     StorageRequest,
     StorageVerb,
 )
-from shared.src.storage.taxonomy_storage_response import StorageResponse
+from storage.src.taxonomy_storage_response import StorageResponse
 
 __all__ = [
     "ISkillsStorageAggregate",
@@ -138,7 +138,9 @@ class SkillsStorageAgent(ISkillsStorageAggregate):
             )
         return StorageResponse(ok=True, verb=op.value, message=str(path), root=root)
 
-    def _execute_archive(self, request: StorageRequest, op: StorageVerb) -> StorageResponse:
+    def _execute_archive(
+        self, request: StorageRequest, op: StorageVerb
+    ) -> StorageResponse:
         """ARCHIVE: move a live skill into ~/.agents/skills/.archive/."""
         archiver = self._require(self._archiver, "archiver")
         root = self._root(request)
@@ -166,7 +168,9 @@ class SkillsStorageAgent(ISkillsStorageAggregate):
             )
         return StorageResponse(ok=True, verb=op.value, message=str(result))
 
-    def _execute_restore(self, request: StorageRequest, op: StorageVerb) -> StorageResponse:
+    def _execute_restore(
+        self, request: StorageRequest, op: StorageVerb
+    ) -> StorageResponse:
         """RESTORE: restore an archived skill from ~/.agents/skills/.archive/ back to the live pack."""
         restore = self._require(self._restore, "restore")
         root = self._root(request)

@@ -10,8 +10,9 @@ from pathlib import Path
 from typing import cast
 
 from design.src.agent_design_orchestrator import SkillsDesignAgent
-from shared.src.design.taxonomy_design_request import SkillsOp, SkillsRequest
-from shared.src.design.taxonomy_design_response import SkillsExitCode
+from design.src.taxonomy_design_request import SkillsOp, SkillsRequest
+from design.src.taxonomy_design_response import SkillsExitCode
+from shared.src.taxonomy_common_error import SkillsUsageError
 
 # Canonical valid SKILL.md fixture — single source for the body-shape tests.
 _VALID_SKILL_MD = (
@@ -41,7 +42,7 @@ def _write_skill(root: Path, text: str) -> None:
 def _lint_body(tmp: str, text: str):
     """Lint a SKILL.md written under *tmp*; return the LintReport."""
     from design.src.capabilities_skills_linter import SkillsLinter
-    from shared.src.common.taxonomy_common_vo import SkillsRoot
+    from shared.src.taxonomy_common_vo import SkillsRoot
 
     linter = SkillsLinter()
     _write_skill(Path(tmp), text)
@@ -60,7 +61,7 @@ def test_unknown_op_returns_usage_error() -> None:
 
 def test_linter_category_filter_matches_only_in_scope() -> None:
     """UT-DESIGN-001: lint exit code reflects the filtered (in-scope) issue count."""
-    from shared.src.design.taxonomy_design_vo import LintReport
+    from design.src.taxonomy_design_vo import LintReport
 
     class FakeLinter:
         def lint(self, root, category=None):
@@ -83,7 +84,7 @@ def test_linter_category_filter_matches_only_in_scope() -> None:
 def test_creator_path_traversal_rejected() -> None:
     """UT-DESIGN-002: create_skill refuses to write outside the skills root."""
     from design.src.capabilities_skills_creator import SkillsCreator
-    from shared.src.common.taxonomy_common_vo import SkillsRoot
+    from shared.src.taxonomy_common_vo import SkillsRoot
 
     creator = SkillsCreator()
     with tempfile.TemporaryDirectory() as tmp:
@@ -99,7 +100,7 @@ def test_creator_path_traversal_rejected() -> None:
                 root=root,
                 apply=True,
             )
-        except Exception as exc:
+        except SkillsUsageError as exc:
             assert "outside the skills root" in str(exc)
             return
     raise AssertionError("expected SkillsUsageError for path traversal")
@@ -134,7 +135,7 @@ def test_iter_relative_skill_mds_min_depth() -> None:
 def test_creator_inside_root_writes_ok() -> None:
     """UT-DESIGN-003: create_skill writes inside the skills root when apply=True."""
     from design.src.capabilities_skills_creator import SkillsCreator
-    from shared.src.common.taxonomy_common_vo import SkillsRoot
+    from shared.src.taxonomy_common_vo import SkillsRoot
 
     creator = SkillsCreator()
     with tempfile.TemporaryDirectory() as tmp:
@@ -162,7 +163,7 @@ def test_creator_inside_root_writes_ok() -> None:
 
 def test_linter_flags_missing_frontmatter_keys() -> None:
     """UT-DESIGN-005: missing when-to-use or argument-hint flags issues."""
-    from shared.src.design.taxonomy_design_vo import IssueType
+    from design.src.taxonomy_design_vo import IssueType
 
     with tempfile.TemporaryDirectory() as tmp:
         # Valid shape minus when-to-use / argument-hint frontmatter keys.
@@ -179,7 +180,7 @@ def test_linter_flags_missing_frontmatter_keys() -> None:
 
 def test_linter_passes_valid_shape() -> None:
     """UT-DESIGN-006: a valid SKILL.md raises no frontmatter issues."""
-    from shared.src.design.taxonomy_design_vo import IssueType
+    from design.src.taxonomy_design_vo import IssueType
 
     with tempfile.TemporaryDirectory() as tmp:
         report = _lint_body(tmp, _VALID_SKILL_MD)
@@ -207,7 +208,7 @@ def test_linter_passes_valid_shape() -> None:
 
 def test_linter_valid_body_no_frontmatter_issues() -> None:
     """A valid SKILL.md with any body content produces no frontmatter issues."""
-    from shared.src.design.taxonomy_design_vo import IssueType
+    from design.src.taxonomy_design_vo import IssueType
 
     with tempfile.TemporaryDirectory() as tmp:
         # Body content is free-form; only frontmatter is checked.

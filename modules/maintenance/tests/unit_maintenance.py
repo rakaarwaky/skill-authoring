@@ -15,20 +15,19 @@ import tempfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from shared.src.maintenance.taxonomy_maintenance_request import (
-    MaintenanceRequest,
-)
-from shared.src.maintenance.taxonomy_maintenance_response import (
-    MaintenanceResponse,
-)
-from shared.src.maintenance.utility_lifecycle_support import write_record
-from shared.src.maintenance.utility_skills_mutation import archive_root
-
 from maintenance.src.agent_maintenance_orchestrator import (
     SkillsMaintenanceAgent,
 )
 from maintenance.src.capabilities_skills_prune import SkillsPrune
 from maintenance.src.capabilities_skills_usage import SkillsObservabilityUsage
+from maintenance.src.taxonomy_maintenance_request import (
+    MaintenanceRequest,
+)
+from maintenance.src.taxonomy_maintenance_response import (
+    MaintenanceResponse,
+)
+from maintenance.src.utility_lifecycle_support import write_record
+from shared.src.utility_skills_mutation import archive_root
 
 # The archive tree is a shared global (~/.agents/skills/.archive); tests must
 # clean up their category dirs so cases do not collide on the same slot.
@@ -49,12 +48,13 @@ def test_unknown_verb_returns_usage_error() -> None:
 
 def test_excluded_paths_includes_session() -> None:
     """UT-MAINTENANCE-002: .session is excluded from pack lifecycle walks."""
-    from shared.src.maintenance.utility_lifecycle_support import EXCLUDED_PATHS
+    from maintenance.src.utility_lifecycle_support import EXCLUDED_PATHS
 
     assert ".session" in EXCLUDED_PATHS
 
 
 # ── Maintenance capability unit tests ──────────────────────────────────
+
 
 def test_prune_report_includes_dry_run_flag() -> None:
     """UT-MAINTENANCE-001: prune report carries the dry_run flag."""
@@ -94,7 +94,12 @@ def test_prune_archives_idle_and_purges_old_archives() -> None:
         )
         write_record(
             stale_dir,
-            {"state": "active", "last_activity_at": (datetime.now(UTC) - timedelta(days=40)).isoformat()},
+            {
+                "state": "active",
+                "last_activity_at": (
+                    datetime.now(UTC) - timedelta(days=40)
+                ).isoformat(),
+            },
             pack_root,
         )
 
@@ -107,7 +112,10 @@ def test_prune_archives_idle_and_purges_old_archives() -> None:
         )
         write_record(
             arch_old,
-            {"state": "archived", "archived_at": (datetime.now(UTC) - timedelta(days=70)).isoformat()},
+            {
+                "state": "archived",
+                "archived_at": (datetime.now(UTC) - timedelta(days=70)).isoformat(),
+            },
             pack_root,
         )
         _age_dir(arch_old, 70)
@@ -135,10 +143,17 @@ def test_prune_keeps_freshly_archived() -> None:
 
         stale_dir = pack_root / _TEST_CATEGORY / "stale-skill"
         stale_dir.mkdir(parents=True, exist_ok=True)
-        (stale_dir / "SKILL.md").write_text("---\nname: stale-skill\n---\n", encoding="utf-8")
+        (stale_dir / "SKILL.md").write_text(
+            "---\nname: stale-skill\n---\n", encoding="utf-8"
+        )
         write_record(
             stale_dir,
-            {"state": "active", "last_activity_at": (datetime.now(UTC) - timedelta(days=40)).isoformat()},
+            {
+                "state": "active",
+                "last_activity_at": (
+                    datetime.now(UTC) - timedelta(days=40)
+                ).isoformat(),
+            },
             pack_root,
         )
 
@@ -163,10 +178,15 @@ def test_prune_purge_propagates_oserror() -> None:
         arch_root = archive_root(pack_root)
         archived = arch_root / _TEST_CATEGORY / "stale-skill"
         archived.mkdir(parents=True, exist_ok=True)
-        (archived / "SKILL.md").write_text("---\nname: stale-skill\n---\n", encoding="utf-8")
+        (archived / "SKILL.md").write_text(
+            "---\nname: stale-skill\n---\n", encoding="utf-8"
+        )
         write_record(
             archived,
-            {"state": "archived", "archived_at": (datetime.now(UTC) - timedelta(days=70)).isoformat()},
+            {
+                "state": "archived",
+                "archived_at": (datetime.now(UTC) - timedelta(days=70)).isoformat(),
+            },
             pack_root,
         )
         _age_dir(archived, 70)
@@ -188,7 +208,7 @@ def test_prune_purge_propagates_oserror() -> None:
 
 def test_write_usage_writes_usage_json(tmp_path) -> None:
     """UT-OBS-013: SkillsObservabilityUsage.write_usage writes usage.json to run_dir."""
-    from shared.src.observability.taxonomy_observability_entity import (
+    from maintenance.src.taxonomy_observability_entity import (
         TraceSessionRecord,
     )
 
@@ -207,7 +227,7 @@ def test_write_usage_writes_usage_json(tmp_path) -> None:
 
 def test_scan_sessions_writes_session_records(tmp_path) -> None:
     """UT-MAINT-005: usage's own scan_sessions writes .session/ + manifest.json + usage.json."""
-    from shared.src.observability.taxonomy_observability_entity import ScanResult
+    from maintenance.src.taxonomy_observability_entity import ScanResult
 
     usage = SkillsObservabilityUsage()
     run_dir = str(tmp_path / "run")
@@ -249,33 +269,41 @@ def test_fold_used_count_into_sidecar_seeds_analytics(tmp_path, monkeypatch) -> 
     """UT-OBS-008: SkillsObservabilityUsage.fold_used_count_into_usage writes sessions/last_used/via fields."""
     sidecar = tmp_path / "usage.json"
     sidecar.parent.mkdir(parents=True, exist_ok=True)
-    sidecar.write_text(json.dumps({
-        "items": [
+    sidecar.write_text(
+        json.dumps(
             {
-                "name": "my-skill",
-                "state": "active",
-                "pinned": False,
+                "items": [
+                    {
+                        "name": "my-skill",
+                        "state": "active",
+                        "pinned": False,
+                    }
+                ]
             }
-        ]
-    }))
+        )
+    )
     monkeypatch.setattr(
         "maintenance.src.capabilities_skills_usage.pack_usage_path",
         lambda pack_root=None: sidecar,
     )
     usage_dir = tmp_path / "run"
     usage_dir.mkdir()
-    (usage_dir / "usage.json").write_text(json.dumps({
-        "items": [
+    (usage_dir / "usage.json").write_text(
+        json.dumps(
             {
-                "kind": "skill",
-                "name": "my-skill",
-                "used_count": 5,
-                "sessions": ["s1", "s2"],
-                "last_used": "2026-11-20T10:00:00+00:00",
-                "via": {"skill_file_read": 3, "slash": 2},
+                "items": [
+                    {
+                        "kind": "skill",
+                        "name": "my-skill",
+                        "used_count": 5,
+                        "sessions": ["s1", "s2"],
+                        "last_used": "2026-11-20T10:00:00+00:00",
+                        "via": {"skill_file_read": 3, "slash": 2},
+                    }
+                ]
             }
-        ]
-    }))
+        )
+    )
 
     usage = SkillsObservabilityUsage()
     usage.fold_used_count_into_usage(str(tmp_path), str(usage_dir), ())
@@ -294,7 +322,9 @@ def test_fold_used_count_into_sidecar_seeds_analytics(tmp_path, monkeypatch) -> 
 def test_seed_record_if_missing_creates_baseline(tmp_path, monkeypatch) -> None:
     """UT-OBS-018: seed_record_if_missing creates a baseline record if skill not present."""
     sidecar = tmp_path / "usage.json"
-    sidecar.write_text(json.dumps({"items": [{"name": "existing-skill", "state": "active"}]}))
+    sidecar.write_text(
+        json.dumps({"items": [{"name": "existing-skill", "state": "active"}]})
+    )
     monkeypatch.setattr(
         "maintenance.src.capabilities_skills_usage.pack_usage_path",
         lambda pack_root=None: sidecar,
@@ -322,16 +352,20 @@ def test_seed_record_if_missing_creates_baseline(tmp_path, monkeypatch) -> None:
 def test_reanchor_clock_updates_timestamps(tmp_path, monkeypatch) -> None:
     """UT-OBS-019: reanchor_clock updates last_activity_at and activity_window_start."""
     sidecar = tmp_path / "usage.json"
-    sidecar.write_text(json.dumps({
-        "items": [
+    sidecar.write_text(
+        json.dumps(
             {
-                "name": "my-skill",
-                "state": "active",
-                "last_activity_at": "2026-01-01T00:00:00+00:00",
-                "activity_window_start": "2026-01-01T00:00:00+00:00",
+                "items": [
+                    {
+                        "name": "my-skill",
+                        "state": "active",
+                        "last_activity_at": "2026-01-01T00:00:00+00:00",
+                        "activity_window_start": "2026-01-01T00:00:00+00:00",
+                    }
+                ]
             }
-        ]
-    }))
+        )
+    )
     monkeypatch.setattr(
         "maintenance.src.capabilities_skills_usage.pack_usage_path",
         lambda pack_root=None: sidecar,
@@ -357,16 +391,20 @@ def test_curated_report_returns_rows(tmp_path, monkeypatch) -> None:
     (skill_b_dir / "SKILL.md").write_text("---\nname: skill-b\n---\n")
 
     sidecar = tmp_path / "usage.json"
-    sidecar.write_text(json.dumps({
-        "items": [
+    sidecar.write_text(
+        json.dumps(
             {
-                "name": "skill-a",
-                "state": "active",
-                "pinned": True,
-                "used_count": 10,
+                "items": [
+                    {
+                        "name": "skill-a",
+                        "state": "active",
+                        "pinned": True,
+                        "used_count": 10,
+                    }
+                ]
             }
-        ]
-    }))
+        )
+    )
     monkeypatch.setattr(
         "maintenance.src.capabilities_skills_usage.pack_usage_path",
         lambda pack_root=None: sidecar,
@@ -389,15 +427,19 @@ def test_curated_report_returns_rows(tmp_path, monkeypatch) -> None:
 def test_record_use_bumps_used_count(tmp_path, monkeypatch) -> None:
     """UT-OBS-021: record_use increments used_count in usage.json."""
     sidecar = tmp_path / "usage.json"
-    sidecar.write_text(json.dumps({
-        "items": [
+    sidecar.write_text(
+        json.dumps(
             {
-                "name": "my-skill",
-                "state": "active",
-                "used_count": 3,
+                "items": [
+                    {
+                        "name": "my-skill",
+                        "state": "active",
+                        "used_count": 3,
+                    }
+                ]
             }
-        ]
-    }))
+        )
+    )
     monkeypatch.setattr(
         "maintenance.src.capabilities_skills_usage.pack_usage_path",
         lambda pack_root=None: sidecar,
@@ -416,7 +458,7 @@ def test_record_use_bumps_used_count(tmp_path, monkeypatch) -> None:
 
 def test_baseline_record_defaults() -> None:
     """UT-OBS-010: _baseline_record() returns the canonical default fields."""
-    from shared.src.maintenance.utility_lifecycle_support import _baseline_record
+    from maintenance.src.utility_lifecycle_support import _baseline_record
 
     rec = _baseline_record()
     assert rec["state"] == "active"
@@ -427,7 +469,9 @@ def test_baseline_record_defaults() -> None:
     assert rec["last_activity_at"] == rec["created_at"]
     assert rec["archived_at"] == ""
     assert rec["used_count"] == 0
-    assert isinstance(rec["activity_window_start"], str) and rec["activity_window_start"]
+    assert (
+        isinstance(rec["activity_window_start"], str) and rec["activity_window_start"]
+    )
     assert rec["sessions"] == []
     assert rec["last_used"] is None
     assert rec["via"] == {}
@@ -435,7 +479,7 @@ def test_baseline_record_defaults() -> None:
 
 def test_normalize_preserves_baseline_defaults() -> None:
     """UT-OBS-011: _normalize() keeps missing fields at baseline defaults."""
-    from shared.src.maintenance.utility_lifecycle_support import (
+    from maintenance.src.utility_lifecycle_support import (
         _baseline_record,
         _normalize,
     )
@@ -454,7 +498,7 @@ def test_normalize_preserves_baseline_defaults() -> None:
 
 def test_agent_usage_handler_routes_to_capability(tmp_path) -> None:
     """UT-MAINT-005: SkillsMaintenanceAgent._execute_usage routes to usage capability."""
-    from shared.src.observability.taxonomy_observability_entity import ScanResult
+    from maintenance.src.taxonomy_observability_entity import ScanResult
 
     class FakeUsage:
         def scan_sessions(self, grok_home, run_dir):
@@ -500,7 +544,8 @@ class _FakeUsageForStatus:
         self._rows = rows
 
     def scan_sessions(self, grok_home, run_dir):
-        from shared.src.observability.taxonomy_observability_entity import ScanResult
+        from maintenance.src.taxonomy_observability_entity import ScanResult
+
         return ScanResult(records=(), sessions_seen=0)
 
     def write_usage(self, grok_home, run_dir, records):
@@ -523,18 +568,31 @@ class _FakeUsageForStatus:
 
 
 def _make_rows():
-    from shared.src.design.taxonomy_design_vo import TelemetryRow
+    from design.src.taxonomy_design_vo import TelemetryRow
+
     return (
         TelemetryRow(
-            name="skill-a", state="active", pinned=False,
-            created_by="agent", created_at=None, first_seen_at=None,
-            last_activity_at=None, archived_at=None, used_count=3,
+            name="skill-a",
+            state="active",
+            pinned=False,
+            created_by="agent",
+            created_at=None,
+            first_seen_at=None,
+            last_activity_at=None,
+            archived_at=None,
+            used_count=3,
             activity_window_start=None,
         ),
         TelemetryRow(
-            name="skill-b", state="stale", pinned=True,
-            created_by="agent", created_at=None, first_seen_at=None,
-            last_activity_at=None, archived_at=None, used_count=0,
+            name="skill-b",
+            state="stale",
+            pinned=True,
+            created_by="agent",
+            created_at=None,
+            first_seen_at=None,
+            last_activity_at=None,
+            archived_at=None,
+            used_count=0,
             activity_window_start=None,
         ),
     )
@@ -547,7 +605,7 @@ def test_status_orchestrator_path_carries_telemetry_rows(tmp_path) -> None:
     strings — so the CLI/MCP renderers fell through to ``getattr`` defaults
     and printed ``unknown: active`` for every skill.
     """
-    from shared.src.design.taxonomy_design_vo import TelemetryRow
+    from design.src.taxonomy_design_vo import TelemetryRow
 
     rows = _make_rows()
     agent = SkillsMaintenanceAgent(usage=_FakeUsageForStatus(rows))
@@ -578,8 +636,8 @@ def test_status_cli_render_shows_state_and_pinned(tmp_path, capsys) -> None:
     _render_status) and asserts the rendered text carries real state/pinned
     instead of the old ``unknown: active``.
     """
+    from design.src.taxonomy_design_request import SkillsOp
     from root_skills_container import _maintenance_response_to_result
-    from shared.src.design.taxonomy_design_request import SkillsOp
 
     rows = _make_rows()
     agent = SkillsMaintenanceAgent(usage=_FakeUsageForStatus(rows))
@@ -607,9 +665,9 @@ def test_status_mcp_render_shows_state_and_pinned(tmp_path) -> None:
     Regression for the MCP side: the adapter's _render_status_records must
     render real TelemetryRow data, not fall through to string defaults.
     """
+    from design.src.taxonomy_design_request import SkillsOp
+    from design.src.taxonomy_design_response import SkillsResult
     from mcp.src.surface_mcp_command import SkillsMcpAdapter
-    from shared.src.design.taxonomy_design_request import SkillsOp
-    from shared.src.design.taxonomy_design_response import SkillsResult
 
     rows = _make_rows()
     result = SkillsResult(ok=True, op=SkillsOp.STATUS, records=rows)
@@ -631,7 +689,7 @@ def test_write_usage_writes_indented_json(tmp_path, monkeypatch) -> None:
     ``usage.json`` must use ``indent=2`` so the file is human-readable
     and diff-friendly. Compact single-line output must not appear.
     """
-    from shared.src.maintenance.utility_lifecycle_support import write_record
+    from maintenance.src.utility_lifecycle_support import write_record
 
     pack_root = tmp_path / "pack"
     pack_root.mkdir()
@@ -661,7 +719,7 @@ def test_write_usage_idempotent(tmp_path, monkeypatch) -> None:
     data must produce a byte-identical file (no drift in key order or
     whitespace between runs).
     """
-    from shared.src.maintenance.utility_lifecycle_support import write_record
+    from maintenance.src.utility_lifecycle_support import write_record
 
     pack_root = tmp_path / "pack"
     pack_root.mkdir()
@@ -688,7 +746,7 @@ def test_set_field_writes_indented_usage_json(tmp_path) -> None:
     utility_lifecycle_support._atomic_write_json path covered by
     UT-MAINT-USAGE-WRITE-001/002.
     """
-    from shared.src.common.utility_common_skills import set_field
+    from shared.src.utility_common_skills import set_field
 
     pack_root = tmp_path / "pack"
     pack_root.mkdir()
@@ -713,7 +771,7 @@ def test_set_field_writes_indented_usage_json(tmp_path) -> None:
 
 def test_set_field_idempotent(tmp_path) -> None:
     """UT-MAINT-USAGE-WRITE-004: set_field writing twice yields byte-identical files."""
-    from shared.src.common.utility_common_skills import set_field
+    from shared.src.utility_common_skills import set_field
 
     pack_root = tmp_path / "pack"
     pack_root.mkdir()

@@ -1,4 +1,5 @@
 """Performance regression benchmark for the BM25F discovery ranker."""
+
 from __future__ import annotations
 
 import sys
@@ -14,11 +15,11 @@ for _ns in (
     if _ns.is_dir() and str(_ns) not in sys.path:
         sys.path.insert(0, str(_ns))
 
-from shared.src.common.taxonomy_common_vo import _Row
-from shared.src.discovery.taxonomy_discovery_vo import (
+from discovery.src.taxonomy_discovery_vo import (
     SkillsBm25fRanker,
     tokenize,
 )
+from shared.src.taxonomy_common_vo import _Row
 
 
 def bench_rank_bm25f():
@@ -39,7 +40,7 @@ def bench_rank_bm25f():
     for _ in range(50):
         ranker.rank(rows, query_tokens)
     elapsed = time.perf_counter() - start
-    print(f"50 BM25F ranks over 100 rows: {elapsed*1000:.2f} ms total")
+    print(f"50 BM25F ranks over 100 rows: {elapsed * 1000:.2f} ms total")
 
 
 if __name__ == "__main__":

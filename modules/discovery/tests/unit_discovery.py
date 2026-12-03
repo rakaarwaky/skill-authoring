@@ -4,6 +4,7 @@ Covers the ranker/tokenizer scoring math (UT-DISCOVERY-001..004) plus
 mock-protocol agent tests that exercise SkillsDiscoveryAgent.execute and
 show_skill in isolation from the filesystem (UT-DISCOVERY-005..014).
 """
+
 from __future__ import annotations
 
 import sys
@@ -23,29 +24,29 @@ from agent_discovery_orchestrator import SkillsDiscoveryAgent
 from capabilities_discovery_catalog import SkillsCatalog
 from capabilities_discovery_finder import SkillsDiscover
 
-from shared.src.common.taxonomy_common_error import SkillsUsageError
-from shared.src.common.taxonomy_common_vo import (
-    DiscoveryResult,
-    SkillContent,
-    _Row,
-)
-from shared.src.discovery.contract_discovery_protocol import (
+from discovery.src.contract_discovery_protocol import (
     ISkillsCatalogProtocol,
     ISkillsDiscoverProtocol,
     ISkillsListerProtocol,
     ISkillsReaderProtocol,
 )
-from shared.src.discovery.taxonomy_discovery_request import (
+from discovery.src.taxonomy_discovery_request import (
     DiscoveryQuery,
     DiscoveryRequest,
     DiscoveryRoot,
     DiscoveryVerb,
 )
-from shared.src.discovery.taxonomy_discovery_vo import (
+from discovery.src.taxonomy_discovery_vo import (
     BM25F_FIELD_WEIGHTS,
     SkillsBm25fRanker,
     build_index,
     tokenize,
+)
+from shared.src.taxonomy_common_error import SkillsUsageError
+from shared.src.taxonomy_common_vo import (
+    DiscoveryResult,
+    SkillContent,
+    _Row,
 )
 
 
@@ -105,6 +106,7 @@ def test_discover_empty_query_raises_usage_error():
 
 
 # ─── Mock-based unit tests: capability logic in isolation from the filesystem ─
+
 
 def _agent_with(
     lister: ISkillsListerProtocol | None = None,
@@ -300,7 +302,9 @@ def test_show_skill_routes_to_reader_without_filesystem():
     agent = _agent_with(reader=reader)
     content = agent.show_skill("fetch", root=DiscoveryRoot(Path("/tmp/skills")))
     assert content == "---\nname: fetch\n---\n"
-    reader.show_skill.assert_called_once_with(DiscoveryQuery("fetch"), DiscoveryRoot(Path("/tmp/skills")))
+    reader.show_skill.assert_called_once_with(
+        DiscoveryQuery("fetch"), DiscoveryRoot(Path("/tmp/skills"))
+    )
 
 
 def test_show_skill_reader_returns_none_propagates_none():
@@ -310,10 +314,13 @@ def test_show_skill_reader_returns_none_propagates_none():
     agent = _agent_with(reader=reader)
     content = agent.show_skill("no-such-skill", root=DiscoveryRoot(Path("/tmp/skills")))
     assert content is None
-    reader.show_skill.assert_called_once_with(DiscoveryQuery("no-such-skill"), DiscoveryRoot(Path("/tmp/skills")))
+    reader.show_skill.assert_called_once_with(
+        DiscoveryQuery("no-such-skill"), DiscoveryRoot(Path("/tmp/skills"))
+    )
 
 
 # ─── CATALOG verb build/read flags (catalog --read regression) ──────────
+
 
 def test_execute_catalog_read_only_returns_catalog_text():
     """UT-DISCOVERY-018: CATALOG read-only returns tracked bytes, no rebuild."""

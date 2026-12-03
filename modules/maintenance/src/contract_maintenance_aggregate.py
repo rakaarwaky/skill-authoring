@@ -1,0 +1,58 @@
+"""Maintenance-domain aggregate contract (AES contract layer, ABC trait).
+
+Single entry point over the maintenance-side capabilities:
+prune, purge.
+"""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+
+from maintenance.src.contract_maintenance_protocol import (
+    ISkillsPrunerProtocol,
+)
+from maintenance.src.taxonomy_maintenance_entity import (
+    MaintenanceRecord,
+    PruneCandidate,
+)
+from maintenance.src.taxonomy_maintenance_error import (
+    MaintenanceError,
+    SkillNotArchivedError,
+)
+from maintenance.src.taxonomy_maintenance_request import (
+    MaintenanceRequest,
+)
+from maintenance.src.taxonomy_maintenance_response import (
+    MaintenanceResponse,
+)
+from maintenance.src.taxonomy_maintenance_vo import MaintenanceOpId
+
+__all__ = [
+    "ISkillsMaintenanceAggregate",
+    "ISkillsPrunerProtocol",
+    "MaintenanceError",
+    "MaintenanceOpId",
+    "MaintenanceRecord",
+    "PruneCandidate",
+    "SkillNotArchivedError",
+]
+
+
+class ISkillsMaintenanceAggregate(ABC):
+    """Single entry point over maintenance-side ops; the agent dispatches internally."""
+
+    @abstractmethod
+    def execute(self, request: MaintenanceRequest) -> MaintenanceResponse:
+        """Run the request the surface/root/CLI asked for; return the response."""
+        ...
+
+
+_layer_symbols = {
+    "ISkillsMaintenanceAggregate": ISkillsMaintenanceAggregate,
+    "ISkillsPrunerProtocol": ISkillsPrunerProtocol,
+    "MaintenanceError": MaintenanceError,
+    "MaintenanceOpId": MaintenanceOpId,
+    "MaintenanceRecord": MaintenanceRecord,
+    "PruneCandidate": PruneCandidate,
+    "SkillNotArchivedError": SkillNotArchivedError,
+}

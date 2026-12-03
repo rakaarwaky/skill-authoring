@@ -6,11 +6,12 @@ Verifies storage capability wiring and lifecycle flow end to end.
 from __future__ import annotations
 
 from pathlib import Path
+
 import pytest
 
-from shared.src.storage.taxonomy_storage_request import StorageRequest, StorageVerb
 from storage.src.agent_storage_orchestrator import SkillsStorageAgent
 from storage.src.root_storage_container import create_storage_feature
+from storage.src.taxonomy_storage_request import StorageRequest, StorageVerb
 
 
 def test_storage_agent_coordinates_capabilities() -> None:

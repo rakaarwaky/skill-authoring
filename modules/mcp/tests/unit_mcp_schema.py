@@ -4,6 +4,7 @@ Verifies that ``SkillsMcpAdapter.list_tools()`` declares all 15 verbs and
 that each descriptor carries a draft-07 ``inputSchema`` with the required
 properties, correct types, and enums the CLI accepts.
 """
+
 from __future__ import annotations
 
 import sys
@@ -80,6 +81,7 @@ PROPERTY_TYPES = {
 
 # ─── Helpers ─────────────────────────────────────────────────────────
 
+
 def _adapter() -> SkillsMcpAdapter:
     """Build an adapter over a mock aggregate; list_tools never touches it."""
     return SkillsMcpAdapter(MagicMock())
@@ -98,6 +100,7 @@ def _schema(tool: str) -> dict:
 
 
 # ─── Tests: registry coverage ────────────────────────────────────────
+
 
 def test_list_tools_declares_all_eighteen_verbs():
     """UT-MCP-SCHEMA-001: list_tools returns exactly the 15 sac verbs."""
@@ -128,6 +131,7 @@ def test_every_declared_property_is_typed_and_described():
 
 # ─── Tests: required args ────────────────────────────────────────────
 
+
 def test_required_args_are_declared():
     """UT-MCP-SCHEMA-004: mandatory tool args appear in ``required``."""
     for tool, required in REQUIRED_ARGS.items():
@@ -157,6 +161,7 @@ def test_tools_without_required_args_omit_the_key():
 
 # ─── Tests: property types ───────────────────────────────────────────
 
+
 def test_property_types_match_cli_arguments():
     """UT-MCP-SCHEMA-007: declared property types match the CLI flags."""
     for tool, props in PROPERTY_TYPES.items():
@@ -178,6 +183,7 @@ def test_optional_numeric_and_boolean_args_are_typed():
 
 # ─── Tests: enums ────────────────────────────────────────────────────
 
+
 def test_enum_properties_are_constrained():
     """UT-MCP-SCHEMA-009: kind and verb expose their values."""
     assert _schema("sac_create")["properties"]["kind"]["enum"] == ["skill", "category"]
@@ -189,6 +195,7 @@ def test_enum_properties_are_constrained():
 
 
 # ─── Tests: parameterless tools ──────────────────────────────────────
+
 
 def test_parameterless_tools_declare_empty_properties():
     """UT-MCP-SCHEMA-011: tools with no args declare empty properties."""

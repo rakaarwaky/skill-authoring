@@ -2,19 +2,19 @@
 
 Exports a skill folder into a single Markdown document saved at
 ``~/.agents/skills/.export/<namaskill>.md``. Implements
-``ISkillsExportProtocol`` from ``shared/src/storage/contract_storage_protocol.py``.
+``ISkillsExportProtocol`` from ``shared/src/contract_storage_protocol.py``.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from shared.src.common.taxonomy_common_vo import SkillName, SkillsRoot
-from shared.src.common.utility_common_skills import (
+from shared.src.taxonomy_common_vo import SkillName, SkillsRoot
+from shared.src.utility_common_skills import (
     default_pack_root,
     resolve_skill_dir,
 )
-from shared.src.storage.contract_storage_protocol import (
+from storage.src.contract_storage_protocol import (
     ISkillsExportProtocol,
 )
 

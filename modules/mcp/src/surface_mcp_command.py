@@ -7,20 +7,21 @@ therefore triggers the same telemetry view recording on success.
 
 The public entry point is ``SkillsMcpAdapter``.
 """
+
 from __future__ import annotations
 
-from shared.src.common.taxonomy_common_error import SkillsUsageError
-from shared.src.common.utility_common_skills import resolve_lint_root
-from shared.src.design.contract_design_aggregate import ISkillsAggregate
-from shared.src.design.taxonomy_design_request import (
+from design.src.contract_design_aggregate import ISkillsAggregate
+from design.src.taxonomy_design_request import (
     SkillQuery,
     SkillsOp,
     SkillsRequest,
 )
-from shared.src.design.taxonomy_design_response import (
+from design.src.taxonomy_design_response import (
     SkillsExitCode,
     SkillsResult,
 )
+from shared.src.taxonomy_common_error import SkillsUsageError
+from shared.src.utility_common_skills import resolve_lint_root
 
 __all__ = ["SkillsMcpAdapter"]
 
@@ -56,7 +57,10 @@ class SkillsMcpAdapter:
                 "inputSchema": {
                     "type": "object",
                     "properties": {
-                        "skill": {"type": "string", "description": "Skill name to read"},
+                        "skill": {
+                            "type": "string",
+                            "description": "Skill name to read",
+                        },
                     },
                     "required": ["skill"],
                 },
@@ -67,7 +71,10 @@ class SkillsMcpAdapter:
                 "inputSchema": {
                     "type": "object",
                     "properties": {
-                        "skill": {"type": "string", "description": "Skill name to export"},
+                        "skill": {
+                            "type": "string",
+                            "description": "Skill name to export",
+                        },
                     },
                     "required": ["skill"],
                 },
@@ -124,8 +131,14 @@ class SkillsMcpAdapter:
                 "inputSchema": {
                     "type": "object",
                     "properties": {
-                        "skill": {"type": "string", "description": "Skill name to move"},
-                        "target": {"type": "string", "description": "Target category folder"},
+                        "skill": {
+                            "type": "string",
+                            "description": "Skill name to move",
+                        },
+                        "target": {
+                            "type": "string",
+                            "description": "Target category folder",
+                        },
                         "apply": {
                             "type": "boolean",
                             "description": "Execute the move instead of a dry run",
@@ -140,7 +153,10 @@ class SkillsMcpAdapter:
                 "inputSchema": {
                     "type": "object",
                     "properties": {
-                        "skill": {"type": "string", "description": "Skill name to archive"},
+                        "skill": {
+                            "type": "string",
+                            "description": "Skill name to archive",
+                        },
                         "apply": {
                             "type": "boolean",
                             "description": "Execute the archive instead of a dry run",
@@ -199,7 +215,10 @@ class SkillsMcpAdapter:
                 "inputSchema": {
                     "type": "object",
                     "properties": {
-                        "query": {"type": "string", "description": "Optional skill name filter"},
+                        "query": {
+                            "type": "string",
+                            "description": "Optional skill name filter",
+                        },
                         "verb": {
                             "type": "string",
                             "enum": ["report", "seed", "reanchor"],
@@ -225,7 +244,10 @@ class SkillsMcpAdapter:
                 "inputSchema": {
                     "type": "object",
                     "properties": {
-                        "skill": {"type": "string", "description": "Skill name to unpin"},
+                        "skill": {
+                            "type": "string",
+                            "description": "Skill name to unpin",
+                        },
                     },
                     "required": ["skill"],
                 },
@@ -236,7 +258,10 @@ class SkillsMcpAdapter:
                 "inputSchema": {
                     "type": "object",
                     "properties": {
-                        "skill": {"type": "string", "description": "Skill name to restore"},
+                        "skill": {
+                            "type": "string",
+                            "description": "Skill name to restore",
+                        },
                         "category": {
                             "type": "string",
                             "description": "Target category folder for the restored skill",
@@ -297,7 +322,9 @@ class SkillsMcpAdapter:
         if result.op == SkillsOp.LIST:
             return self._render_list_records(result.records)
         if result.op == SkillsOp.READ:
-            return self._render_read_content(result, args.get("skill", args.get("query", "")))
+            return self._render_read_content(
+                result, args.get("skill", args.get("query", ""))
+            )
         if result.op == SkillsOp.STATUS:
             return self._render_status_records(result.records)
         if result.op == SkillsOp.USAGE:
@@ -448,7 +475,9 @@ class SkillsMcpAdapter:
                 )
             root = resolved
         apply_ = bool(args.get("apply", False))
-        request = SkillsRequest(op=op, query=query, flags=flags, apply=apply_, root=root)
+        request = SkillsRequest(
+            op=op, query=query, flags=flags, apply=apply_, root=root
+        )
         return self._aggregate.execute(request)
 
     @staticmethod
@@ -466,7 +495,14 @@ class SkillsMcpAdapter:
         if tool == "move" and args.get("target"):
             flags["target"] = args["target"]
         if tool == "create":
-            for key in ("kind", "category", "description", "when_to_use", "argument_hint", "body"):
+            for key in (
+                "kind",
+                "category",
+                "description",
+                "when_to_use",
+                "argument_hint",
+                "body",
+            ):
                 if args.get(key):
                     flags[key] = args[key]
             if args.get("force"):

@@ -15,31 +15,32 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import cast
 
-from shared.src.common.taxonomy_common_error import SkillsError, SkillsRootError
-from shared.src.common.taxonomy_common_vo import SkillContent
-from shared.src.discovery.contract_discovery_aggregate import (
+from discovery.src.contract_discovery_aggregate import (
     ISkillsDiscoveryAggregate,
 )
-from shared.src.discovery.contract_discovery_protocol import (
+from discovery.src.contract_discovery_protocol import (
     ISkillsCatalogProtocol,
     ISkillsDiscoverProtocol,
     ISkillsListerProtocol,
     ISkillsReaderProtocol,
 )
-from shared.src.discovery.taxonomy_discovery_request import (
+from discovery.src.taxonomy_discovery_request import (
     DiscoveryQuery,
     DiscoveryRequest,
     DiscoveryRoot,
     DiscoveryVerb,
     T,
 )
-from shared.src.discovery.taxonomy_discovery_response import DiscoveryResponse
+from discovery.src.taxonomy_discovery_response import DiscoveryResponse
+from shared.src.taxonomy_common_error import SkillsError, SkillsRootError
+from shared.src.taxonomy_common_vo import SkillContent
 
 __all__ = [
     "SkillsDiscoveryAgent",
 ]
 
 # ─── Block 1: Module Declaration ────────────────────────────────────────
+
 
 class SkillsDiscoveryAgent(ISkillsDiscoveryAggregate):
     """Discovery-side agent: list / read / lint / catalog / discover."""
@@ -57,7 +58,6 @@ class SkillsDiscoveryAgent(ISkillsDiscoveryAggregate):
         self._lister = lister
         self._reader = reader
         self._default_root = default_root
-
 
     def _require(self, capability: T | None, name: str) -> T:
         if capability is None:
@@ -122,9 +122,7 @@ class SkillsDiscoveryAgent(ISkillsDiscoveryAggregate):
                 message=str(failure),
             )
 
-    def _handler_for(
-        self, verb: DiscoveryVerb
-    ) -> Callable[..., DiscoveryResponse]:
+    def _handler_for(self, verb: DiscoveryVerb) -> Callable[..., DiscoveryResponse]:
         name = f"_execute_{verb.value.replace('-', '_')}"
         handler = getattr(self, name, None)
         if not callable(handler):
@@ -150,9 +148,7 @@ class SkillsDiscoveryAgent(ISkillsDiscoveryAggregate):
                 exit_code=1,
                 message="Skill name required",
             )
-        content = reader.show_skill(
-            DiscoveryQuery(str(request.query).strip()), root
-        )
+        content = reader.show_skill(DiscoveryQuery(str(request.query).strip()), root)
         if content is None:
             return DiscoveryResponse(
                 ok=False,
@@ -234,7 +230,9 @@ class SkillsDiscoveryAgent(ISkillsDiscoveryAggregate):
         result = discover.discover(
             DiscoveryQuery(str(request.query).strip()), root, limit
         )
-        return DiscoveryResponse(ok=True, verb=request.verb, discovery=result, root=root)
+        return DiscoveryResponse(
+            ok=True, verb=request.verb, discovery=result, root=root
+        )
 
     def show_skill(
         self, name: str, root: DiscoveryRoot | None = None

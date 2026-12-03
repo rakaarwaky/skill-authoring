@@ -4,6 +4,7 @@ Verifies that execute_tool() renders result.records (LIST, STATUS, USAGE)
 and result.content (READ) instead of only result.message. Uses mock
 aggregates to isolate from the real filesystem.
 """
+
 from __future__ import annotations
 
 import sys
@@ -19,21 +20,19 @@ for _ns in (
     if _ns.is_dir() and str(_ns) not in sys.path:
         sys.path.insert(0, str(_ns))
 
-from shared.src.design.taxonomy_design_request import (
-    SkillQuery,
+from surface_mcp_command import SkillsMcpAdapter
+
+from design.src.taxonomy_design_request import (
     SkillsOp,
-    SkillsRequest,
 )
-from shared.src.design.taxonomy_design_response import (
+from design.src.taxonomy_design_response import (
     SkillsExitCode,
     SkillsResult,
 )
-from shared.src.design.taxonomy_design_vo import TelemetryRow
-
-from surface_mcp_command import SkillsMcpAdapter
-
+from design.src.taxonomy_design_vo import TelemetryRow
 
 # ─── Helpers ─────────────────────────────────────────────────────────
+
 
 def _make_skill_record(name: str, description: str):
     """Create a minimal SkillRecord-like object for testing."""
@@ -73,6 +72,7 @@ def _make_mock_aggregate(result: SkillsResult):
 
 
 # ─── Tests: execute_tool with LIST ───────────────────────────────────
+
 
 def test_execute_tool_list_renders_two_column_table():
     """UT-MCP-RENDER-001: sac_list outputs a two-column SKILL/DESCRIPTION table."""
@@ -124,6 +124,7 @@ def test_execute_tool_list_truncates_long_description():
 
 # ─── Tests: execute_tool with READ ───────────────────────────────────
 
+
 def test_execute_tool_read_returns_skill_content():
     """UT-MCP-RENDER-004: sac_read returns raw SKILL.md content."""
     content = "# My Skill\n\nThis is the skill body."
@@ -156,6 +157,7 @@ def test_execute_tool_read_skill_not_found():
 
 # ─── Tests: execute_tool with STATUS ─────────────────────────────────
 
+
 def test_execute_tool_status_renders_state_rows():
     """UT-MCP-RENDER-006: sac_status returns lifecycle state per skill."""
     records = (
@@ -175,6 +177,7 @@ def test_execute_tool_status_renders_state_rows():
 
 
 # ─── Tests: execute_tool with USAGE ──────────────────────────────────
+
 
 def test_execute_tool_usage_renders_usage_rows():
     """UT-MCP-RENDER-007: sac_usage returns usage telemetry rows."""
@@ -196,6 +199,7 @@ def test_execute_tool_usage_renders_usage_rows():
 
 # ─── Tests: execute_tool with unknown command ────────────────────────
 
+
 def test_execute_tool_unknown_command_returns_error():
     """UT-MCP-RENDER-008: Unknown commands return structured error message."""
     result = SkillsResult(
@@ -214,6 +218,7 @@ def test_execute_tool_unknown_command_returns_error():
 
 
 # ─── Tests: execute_tool with failure result ─────────────────────────
+
 
 def test_execute_tool_failure_returns_error_message():
     """UT-MCP-RENDER-009: When result.ok is False, render message or exit fallback."""
