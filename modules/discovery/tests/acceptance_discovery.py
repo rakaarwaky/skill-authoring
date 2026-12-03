@@ -20,15 +20,15 @@ from capabilities_discovery_finder import SkillsDiscover
 from capabilities_discovery_lister import SkillsLister
 from capabilities_discovery_reader import SkillsPackReader
 
+from design.src.taxonomy_design_response import (
+    SkillsExitCode,  # type: ignore[assignment]
+)
 from discovery.src.taxonomy_discovery_request import (
     DiscoveryRequest,
     DiscoveryRoot,
     DiscoveryVerb,
 )
 from discovery.src.taxonomy_discovery_vo import SkillsBm25fRanker
-from design.src.taxonomy_design_response import (
-    SkillsExitCode,  # type: ignore[assignment]
-)
 
 
 def _agent(root: Path) -> SkillsDiscoveryAgent:

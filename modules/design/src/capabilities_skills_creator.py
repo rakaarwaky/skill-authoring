@@ -17,12 +17,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from design.src.contract_design_protocol import (
+    ISkillsCreatorProtocol,
+)
 from design.src.taxonomy_design_vo import (
     NewCategoryPlan,
     SkillCreatePlan,
-)
-from design.src.contract_design_protocol import (
-    ISkillsCreatorProtocol,
 )
 from shared.src.taxonomy_common_constant import (
     CATEGORY_DESCRIPTION_FILENAME,

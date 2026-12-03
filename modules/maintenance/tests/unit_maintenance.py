@@ -636,8 +636,8 @@ def test_status_cli_render_shows_state_and_pinned(tmp_path, capsys) -> None:
     _render_status) and asserts the rendered text carries real state/pinned
     instead of the old ``unknown: active``.
     """
-    from root_skills_container import _maintenance_response_to_result
     from design.src.taxonomy_design_request import SkillsOp
+    from root_skills_container import _maintenance_response_to_result
 
     rows = _make_rows()
     agent = SkillsMaintenanceAgent(usage=_FakeUsageForStatus(rows))
@@ -665,9 +665,9 @@ def test_status_mcp_render_shows_state_and_pinned(tmp_path) -> None:
     Regression for the MCP side: the adapter's _render_status_records must
     render real TelemetryRow data, not fall through to string defaults.
     """
-    from mcp.src.surface_mcp_command import SkillsMcpAdapter
     from design.src.taxonomy_design_request import SkillsOp
     from design.src.taxonomy_design_response import SkillsResult
+    from mcp.src.surface_mcp_command import SkillsMcpAdapter
 
     rows = _make_rows()
     result = SkillsResult(ok=True, op=SkillsOp.STATUS, records=rows)

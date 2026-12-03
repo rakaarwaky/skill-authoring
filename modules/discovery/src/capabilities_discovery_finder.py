@@ -35,6 +35,7 @@ from discovery.src.taxonomy_discovery_vo import (
     SkillsBm25fRanker,
     tokenize,
 )
+from discovery.src.utility_discovery_core import skill_entries
 from shared.src.taxonomy_common_constant import (
     CATALOG_FILENAME,
     DRIFT_WARNING,
@@ -48,7 +49,6 @@ from shared.src.taxonomy_common_vo import (
     _Row,
     map_to_legacy_score,
 )
-from discovery.src.utility_discovery_core import skill_entries
 
 __all__ = ["SkillsDiscover"]
 

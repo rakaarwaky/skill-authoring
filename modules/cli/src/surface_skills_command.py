@@ -48,7 +48,6 @@ from cli.src.utility_logging_setup import (
     info,
 )
 from design.src.contract_design_aggregate import ISkillsAggregate
-from shared.src.taxonomy_common_error import SkillsUsageError
 from design.src.taxonomy_design_request import (
     SkillQuery,
     SkillsOp,
@@ -58,6 +57,7 @@ from design.src.taxonomy_design_response import (
     SkillsExitCode,
     SkillsResult,
 )
+from shared.src.taxonomy_common_error import SkillsUsageError
 from shared.src.utility_common_skills import resolve_lint_root
 
 _EXIT_USAGE = SkillsExitCode.USAGE_ERROR

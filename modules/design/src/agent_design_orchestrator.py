@@ -10,18 +10,10 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import cast
 
-from discovery.src.contract_discovery_protocol import (
-    ISkillsCatalogProtocol,
-)
 from design.src.contract_design_aggregate import ISkillsDesignAggregate
 from design.src.contract_design_protocol import (
     ISkillsCreatorProtocol,
     ISkillsLinterProtocol,
-)
-from shared.src.taxonomy_common_error import (
-    SkillsError,
-    SkillsRootError,
-    SkillsUsageError,
 )
 from design.src.taxonomy_design_request import (
     SkillsOp,
@@ -31,6 +23,14 @@ from design.src.taxonomy_design_request import (
 from design.src.taxonomy_design_response import (
     SkillsExitCode,
     SkillsResult,
+)
+from discovery.src.contract_discovery_protocol import (
+    ISkillsCatalogProtocol,
+)
+from shared.src.taxonomy_common_error import (
+    SkillsError,
+    SkillsRootError,
+    SkillsUsageError,
 )
 
 __all__ = [

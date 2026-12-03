@@ -24,6 +24,7 @@ import os
 from collections.abc import Iterator
 from pathlib import Path
 
+from design.src.contract_design_protocol import ISkillsLinterProtocol
 from design.src.taxonomy_design_constant import (
     MAX_DESCRIPTION_LEN,
     MAX_WHEN_TO_USE_LEN,
@@ -38,7 +39,13 @@ from design.src.taxonomy_design_vo import (
     is_valid_skill_name,
     issue_message,
 )
-from design.src.contract_design_protocol import ISkillsLinterProtocol
+from discovery.src.utility_discovery_core import (
+    category_dirs,
+    category_summaries,
+    parse_frontmatter,
+    relpath,
+    skill_entries,
+)
 from shared.src.taxonomy_common_constant import (
     ASSETS_MARKER_FILENAME,
     CATALOG_FILENAME,
@@ -50,13 +57,6 @@ from shared.src.taxonomy_common_entity import (
     SkillEntry,
 )
 from shared.src.taxonomy_common_vo import SkillsRoot
-from discovery.src.utility_discovery_core import (
-    category_dirs,
-    category_summaries,
-    parse_frontmatter,
-    relpath,
-    skill_entries,
-)
 from shared.src.utility_skills_mutation import plan_weed
 
 __all__ = ["SkillsLinter"]

@@ -23,6 +23,11 @@ from discovery.src.contract_discovery_protocol import (
     ISkillsCatalogProtocol,
 )
 from discovery.src.taxonomy_discovery_request import DiscoveryRoot
+from discovery.src.utility_discovery_core import (
+    category_summaries,
+    clean_one_line,
+    skill_entries,
+)
 from shared.src.taxonomy_common_constant import (
     CATALOG_FILENAME,
 )
@@ -33,11 +38,6 @@ from shared.src.taxonomy_common_entity import (
 from shared.src.taxonomy_common_vo import (
     CatalogCheckResult,
     CatalogReport,
-)
-from discovery.src.utility_discovery_core import (
-    category_summaries,
-    clean_one_line,
-    skill_entries,
 )
 
 __all__ = [

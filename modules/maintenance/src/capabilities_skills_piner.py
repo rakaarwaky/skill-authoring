@@ -11,12 +11,12 @@ from maintenance.src.contract_maintenance_protocol import (
     ISkillsPinerProtocol,
 )
 from maintenance.src.taxonomy_maintenance_entity import PinState
+from maintenance.src.utility_lifecycle_support import default_pack_root
 from shared.src.taxonomy_common_vo import SkillsRoot
 from shared.src.utility_common_skills import (
     find_skill_dir,
     set_field,
 )
-from maintenance.src.utility_lifecycle_support import default_pack_root
 
 __all__ = ["SkillsPiner"]
 
