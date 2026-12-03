@@ -16,22 +16,17 @@ import shutil
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from shared.src.common.taxonomy_common_vo import SkillName
-from shared.src.common.utility_common_skills import (
-    default_pack_root,
-    iter_skill_mds,
-)
-from shared.src.design.taxonomy_design_vo import (
+from design.src.taxonomy_design_vo import (
     load_lifecycle_config,
 )
-from shared.src.maintenance.contract_maintenance_protocol import (
+from maintenance.src.contract_maintenance_protocol import (
     ISkillsPrunerProtocol,
 )
-from shared.src.maintenance.taxonomy_maintenance_request import SkillsRoot
-from shared.src.maintenance.taxonomy_maintenance_response import (
+from maintenance.src.taxonomy_maintenance_request import SkillsRoot
+from maintenance.src.taxonomy_maintenance_response import (
     MaintenanceResponse,
 )
-from shared.src.maintenance.utility_lifecycle_support import (
+from maintenance.src.utility_lifecycle_support import (
     ACTIVE,
     _cron_referenced,
     _parse_iso,
@@ -39,11 +34,16 @@ from shared.src.maintenance.utility_lifecycle_support import (
     delete_record,
     read_record,
 )
-from shared.src.maintenance.utility_maintenance_core import (
+from maintenance.src.utility_maintenance_core import (
     default_prune_ttl_days,
     default_purge_ttl_days,
 )
-from shared.src.maintenance.utility_skills_mutation import archive_root
+from shared.src.taxonomy_common_vo import SkillName
+from shared.src.utility_common_skills import (
+    default_pack_root,
+    iter_skill_mds,
+)
+from shared.src.utility_skills_mutation import archive_root
 
 __all__ = ["SkillsPrune"]
 
@@ -52,7 +52,7 @@ __all__ = ["SkillsPrune"]
 class SkillsPrune(ISkillsPrunerProtocol):
     """Prune capability: archive-idle pass + purge-old-archive pass."""
 
-# ─── Block 2: Module Contract ─────────────
+    # ─── Block 2: Module Contract ─────────────
     def prune(
         self,
         root: SkillsRoot | None = None,
@@ -87,13 +87,12 @@ class SkillsPrune(ISkillsPrunerProtocol):
                 continue
 
             if _cron_referenced(pack_root, name):
-                kept.append({"skill": name, "state": state, "reason": "cron-referenced"})
+                kept.append(
+                    {"skill": name, "state": state, "reason": "cron-referenced"}
+                )
                 continue
 
-            ts_str = (
-                record.get("last_activity_at")
-                or record.get("created_at")
-            )
+            ts_str = record.get("last_activity_at") or record.get("created_at")
             is_idle = False
             if ts_str:
                 dt = _parse_iso(ts_str)

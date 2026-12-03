@@ -39,19 +39,7 @@ import argparse
 import os
 import sys
 
-from shared.src.common.taxonomy_common_error import SkillsUsageError
-from shared.src.common.utility_common_skills import resolve_lint_root
-from shared.src.design.contract_design_aggregate import ISkillsAggregate
-from shared.src.design.taxonomy_design_request import (
-    SkillQuery,
-    SkillsOp,
-    SkillsRequest,
-)
-from shared.src.design.taxonomy_design_response import (
-    SkillsExitCode,
-    SkillsResult,
-)
-from shared.src.observability.utility_logging_setup import (
+from cli.src.utility_logging_setup import (
     BOLD,
     CYAN,
     RESET,
@@ -59,6 +47,18 @@ from shared.src.observability.utility_logging_setup import (
     err,
     info,
 )
+from design.src.contract_design_aggregate import ISkillsAggregate
+from design.src.taxonomy_design_request import (
+    SkillQuery,
+    SkillsOp,
+    SkillsRequest,
+)
+from design.src.taxonomy_design_response import (
+    SkillsExitCode,
+    SkillsResult,
+)
+from shared.src.taxonomy_common_error import SkillsUsageError
+from shared.src.utility_common_skills import resolve_lint_root
 
 _EXIT_USAGE = SkillsExitCode.USAGE_ERROR
 _EXIT_DRIFT = SkillsExitCode.CATALOG_DRIFT
@@ -515,7 +515,9 @@ def _build_request(namespace: argparse.Namespace) -> SkillsRequest:
         if namespace.path is not None and namespace.path != "":
             resolved = resolve_lint_root(namespace.path)
             if resolved is None:
-                raise SkillsUsageError(f"lint --path is not a directory: {namespace.path}")
+                raise SkillsUsageError(
+                    f"lint --path is not a directory: {namespace.path}"
+                )
             root = resolved
         return SkillsRequest(
             op=SkillsOp.LINT,

@@ -1,0 +1,70 @@
+"""Skills request value objects (AES taxonomy layer, request side).
+
+The typed envelope the surface and agent exchange: ``SkillsRequest``
+carries the op, the skill name or search query, the pack-root
+override, the write gate, and the per-op positional/optional strings.
+``SkillsOp`` names every operation the aggregate understands.
+
+No I/O, no imports from utility/capabilities/agent/root/surface layers.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from enum import StrEnum
+from typing import NewType
+
+from shared.src.taxonomy_common_vo import SkillsRoot
+
+# These two primitive aliases are the canonical home for the
+# request/response envelope modules: ``vo`` re-exports them back from
+# this module so the legacy import path keeps working, and the
+# request/response modules never import ``vo`` at runtime (no cycle,
+# in either import order).
+SkillQuery = NewType("SkillQuery", str)
+"""A skill name / identifier to look up in the pack."""
+
+
+#: Operations the skills aggregate understands.
+#: Unified skill operations: read-only, authoring mutations, and lifecycle.
+#:
+#: The enum is the union of every op the aggregate dispatches; it is
+#: deliberately broader than the design protocol surface. Design owns
+#: create and lint. Telemetry ops (USAGE, STATUS, TRACES) route through
+#: ``ISkillsUsageProtocol`` in the observability contract. PRUNE and
+#: the remaining lifecycle verbs are dispatched by the maintenance and
+#: observability aggregates. Keep the enum as the authoritative op list;
+#: each module's protocol layer is a subset of it.
+class SkillsOp(StrEnum):
+    # Core pack operations
+    LIST = "list"
+    LIST_UNMANAGED = "list-unmanaged"
+    LIST_ARCHIVED = "list-archived"
+    READ = "read"
+    EXPORT = "export"
+    LINT = "lint"
+    CATALOG = "catalog"
+    DISCOVER = "discover"
+    MOVE = "move"
+    ARCHIVE = "archive"
+    CREATE = "create"
+    STATUS = "status"
+    USAGE = "usage"
+    PIN = "pin"
+    UNPIN = "unpin"
+    RESTORE = "restore"
+    PRUNE = "prune"
+    TRACES = "traces"
+
+
+@dataclass(frozen=True)
+class SkillsRequest:
+    """The aggregate entry point's single argument (AES401)."""
+
+    op: SkillsOp
+    query: SkillQuery = field(default_factory=lambda: SkillQuery(""))
+    description: str = ""
+    apply: bool = False
+    root: SkillsRoot | None = None
+    flags: Mapping[str, str] = field(default_factory=dict)

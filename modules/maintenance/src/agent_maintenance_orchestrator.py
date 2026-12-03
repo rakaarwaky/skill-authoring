@@ -10,29 +10,29 @@ import tempfile
 from collections.abc import Callable
 from typing import cast
 
-from shared.src.common.taxonomy_common_error import (
-    SkillsError,
-    SkillsRootError,
-    SkillsUsageError,
-)
-from shared.src.maintenance.contract_maintenance_aggregate import (
+from maintenance.src.contract_maintenance_aggregate import (
     ISkillsMaintenanceAggregate,
 )
-from shared.src.maintenance.contract_maintenance_protocol import (
+from maintenance.src.contract_maintenance_protocol import (
     ISkillsMoverProtocol,
     ISkillsPinerProtocol,
     ISkillsPrunerProtocol,
 )
-from shared.src.maintenance.taxonomy_maintenance_request import (
+from maintenance.src.contract_observability_protocol import (
+    ISkillsUsageProtocol,
+)
+from maintenance.src.taxonomy_maintenance_request import (
     MaintenanceRequest,
     MaintenanceVerb,
     SkillsRoot,
 )
-from shared.src.maintenance.taxonomy_maintenance_response import (
+from maintenance.src.taxonomy_maintenance_response import (
     MaintenanceResponse,
 )
-from shared.src.observability.contract_observability_protocol import (
-    ISkillsUsageProtocol,
+from shared.src.taxonomy_common_error import (
+    SkillsError,
+    SkillsRootError,
+    SkillsUsageError,
 )
 
 __all__ = [
@@ -109,10 +109,15 @@ class SkillsMaintenanceAgent(ISkillsMaintenanceAggregate):
         handler = getattr(self, name, None)
         if not callable(handler):
             raise KeyError(name)
-        return cast(Callable[[MaintenanceRequest, MaintenanceVerb], MaintenanceResponse], handler)
+        return cast(
+            Callable[[MaintenanceRequest, MaintenanceVerb], MaintenanceResponse],
+            handler,
+        )
 
     # ─── Block 3: Module Helpers ────────────────────────────────
-    def _execute_prune(self, request: MaintenanceRequest, op: MaintenanceVerb) -> MaintenanceResponse:
+    def _execute_prune(
+        self, request: MaintenanceRequest, op: MaintenanceVerb
+    ) -> MaintenanceResponse:
         """PRUNE: archive idle skills, then purge archived skills past their TTL."""
         prune = self._require(self._prune, "prune")
         root = self._root(request)
@@ -142,7 +147,9 @@ class SkillsMaintenanceAgent(ISkillsMaintenanceAggregate):
             dry_run=dry_run,
         )
 
-    def _execute_pin(self, request: MaintenanceRequest, op: MaintenanceVerb) -> MaintenanceResponse:
+    def _execute_pin(
+        self, request: MaintenanceRequest, op: MaintenanceVerb
+    ) -> MaintenanceResponse:
         """PIN: set pinned=True on skill sidecar."""
         piner = self._require(self._piner, "piner")
         root = self._root(request)
@@ -165,7 +172,9 @@ class SkillsMaintenanceAgent(ISkillsMaintenanceAggregate):
             )
         return MaintenanceResponse(ok=True, verb=op.value, message=str(result))
 
-    def _execute_unpin(self, request: MaintenanceRequest, op: MaintenanceVerb) -> MaintenanceResponse:
+    def _execute_unpin(
+        self, request: MaintenanceRequest, op: MaintenanceVerb
+    ) -> MaintenanceResponse:
         """UNPIN: set pinned=False on skill sidecar."""
         piner = self._require(self._piner, "piner")
         root = self._root(request)
@@ -188,7 +197,9 @@ class SkillsMaintenanceAgent(ISkillsMaintenanceAggregate):
             )
         return MaintenanceResponse(ok=True, verb=op.value, message=str(result))
 
-    def _execute_usage(self, request: MaintenanceRequest, op: MaintenanceVerb) -> MaintenanceResponse:
+    def _execute_usage(
+        self, request: MaintenanceRequest, op: MaintenanceVerb
+    ) -> MaintenanceResponse:
         """USAGE: scan sessions and fold usage analytics into the pack usage.json."""
         usage = self._require(self._usage, "usage")
         root = self._root(request)
@@ -226,7 +237,9 @@ class SkillsMaintenanceAgent(ISkillsMaintenanceAggregate):
             records=(),
         )
 
-    def _execute_status(self, request: MaintenanceRequest, op: MaintenanceVerb) -> MaintenanceResponse:
+    def _execute_status(
+        self, request: MaintenanceRequest, op: MaintenanceVerb
+    ) -> MaintenanceResponse:
         """STATUS: inspect lifecycle state for all skills in the pack."""
         usage = self._require(self._usage, "usage")
         root = self._root(request)
@@ -239,7 +252,9 @@ class SkillsMaintenanceAgent(ISkillsMaintenanceAggregate):
             root=root,
         )
 
-    def _execute_move(self, request: MaintenanceRequest, op: MaintenanceVerb) -> MaintenanceResponse:
+    def _execute_move(
+        self, request: MaintenanceRequest, op: MaintenanceVerb
+    ) -> MaintenanceResponse:
         """MOVE: plan/apply a move of a skill to another category."""
         mover = self._require(self._mover, "mover")
         root = self._root(request)
@@ -254,7 +269,10 @@ class SkillsMaintenanceAgent(ISkillsMaintenanceAggregate):
         target = request.flags.get("target") or request.flags.get("category")
         if not target:
             raise SkillsUsageError("Missing --target: pass --target <category>")
-        apply_ = request.flags.get("apply", False) == "1" or request.flags.get("apply") is True
+        apply_ = (
+            request.flags.get("apply", False) == "1"
+            or request.flags.get("apply") is True
+        )
         plan = mover.plan_move(skill_name, target, root)
         if apply_:
             outcome = mover.apply_move(plan)

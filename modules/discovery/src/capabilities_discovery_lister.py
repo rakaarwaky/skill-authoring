@@ -5,29 +5,31 @@ sorted by name, plus the global-skill JSON list seam. The pack-walking
 helpers live in ``utility_skill_pack`` (shared kernel), so this capability
 depends on contract + taxonomy + utility only — never on a sibling.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
 from typing import cast
 
-from shared.src.common.taxonomy_common_vo import (
+from discovery.src.contract_discovery_protocol import (
+    ISkillsListerProtocol,
+)
+from discovery.src.taxonomy_discovery_request import DiscoveryRoot
+from discovery.src.utility_skill_pack import (
+    parse_skill_frontmatter,
+)
+from shared.src.taxonomy_common_vo import (
     SkillContent,
     SkillRecord,
     SkillsJsonPayload,
 )
-from shared.src.common.utility_common_skills import (
+from shared.src.utility_common_skills import (
     default_pack_root,
     iter_skill_mds,
 )
-from shared.src.discovery.contract_discovery_protocol import (
-    ISkillsListerProtocol,
-)
-from shared.src.discovery.taxonomy_discovery_request import DiscoveryRoot
-from shared.src.storage.utility_skill_pack import (
-    parse_skill_frontmatter,
-)
 
 __all__ = ["SkillsLister"]
+
 
 # ─── Block 1: Module Declaration ──────────────
 class SkillsLister(ISkillsListerProtocol):
@@ -63,7 +65,9 @@ class SkillsLister(ISkillsListerProtocol):
     def list_skills_json(self, root: DiscoveryRoot | None = None) -> SkillsJsonPayload:
         """Return the global-skill JSON list as a pure-data dict."""
         skills_root = Path(root) if root is not None else self._root
-        records = self.list_skills(DiscoveryRoot(skills_root) if root is not None else None)
+        records = self.list_skills(
+            DiscoveryRoot(skills_root) if root is not None else None
+        )
         return cast(
             SkillsJsonPayload,
             {

@@ -19,25 +19,25 @@ import json
 import tempfile
 from pathlib import Path
 
-from shared.src.common.taxonomy_common_constant import (
-    CATALOG_FILENAME,
-)
-from shared.src.common.taxonomy_common_entity import (
-    CategorySummary,
-    SkillEntry,
-)
-from shared.src.common.taxonomy_common_vo import (
-    CatalogCheckResult,
-    CatalogReport,
-)
-from shared.src.discovery.contract_discovery_protocol import (
+from discovery.src.contract_discovery_protocol import (
     ISkillsCatalogProtocol,
 )
-from shared.src.discovery.taxonomy_discovery_request import DiscoveryRoot
-from shared.src.discovery.utility_discovery_core import (
+from discovery.src.taxonomy_discovery_request import DiscoveryRoot
+from discovery.src.utility_discovery_core import (
     category_summaries,
     clean_one_line,
     skill_entries,
+)
+from shared.src.taxonomy_common_constant import (
+    CATALOG_FILENAME,
+)
+from shared.src.taxonomy_common_entity import (
+    CategorySummary,
+    SkillEntry,
+)
+from shared.src.taxonomy_common_vo import (
+    CatalogCheckResult,
+    CatalogReport,
 )
 
 __all__ = [
@@ -50,7 +50,7 @@ __all__ = [
 class SkillsCatalog(ISkillsCatalogProtocol):
     """Renders, rebuilds, checks, and reads the tracked catalog."""
 
-# ─── Block 2: Module Contract ──────────────
+    # ─── Block 2: Module Contract ──────────────
     def rebuild(self, root: DiscoveryRoot) -> CatalogReport:
         """Walk the tree and rewrite the catalog; return the counts."""
         skills_root = Path(root)
@@ -102,8 +102,12 @@ class SkillsCatalog(ISkillsCatalogProtocol):
             entries = skill_entries(skills_root)
             categories = category_summaries(entries, skills_root)
             write_catalog_json(entries, categories, candidate)
-            current = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
-            regenerated = candidate.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+            current = path.read_text(
+                encoding="utf-8-sig", errors="replace"
+            ).splitlines()
+            regenerated = candidate.read_text(
+                encoding="utf-8-sig", errors="replace"
+            ).splitlines()
 
         diff_lines = list(
             difflib.unified_diff(
@@ -178,6 +182,4 @@ def write_catalog_json(
     path: Path,
 ) -> None:
     """Write the JSON catalog to ``path`` (trailing newline included)."""
-    path.write_text(
-        render_catalog_json(entries, categories), encoding="utf-8"
-    )
+    path.write_text(render_catalog_json(entries, categories), encoding="utf-8")

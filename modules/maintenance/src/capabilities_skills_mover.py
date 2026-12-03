@@ -18,25 +18,25 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from shared.src.common.taxonomy_common_error import (
+from maintenance.src.contract_maintenance_protocol import (
+    ISkillsMoverProtocol,
+)
+from shared.src.taxonomy_common_error import (
     MutationConflictError,
     SkillsUsageError,
 )
-from shared.src.common.taxonomy_common_vo import (
+from shared.src.taxonomy_common_vo import (
     CategoryName,
     MutationOutcome,
     MutationPlan,
     SkillName,
     SkillsRoot,
 )
-from shared.src.common.utility_common_skills import (
+from shared.src.utility_common_skills import (
     assert_within_root,
     relpath,
     resolve_skill_dir,
     validate_category_name,
-)
-from shared.src.maintenance.contract_maintenance_protocol import (
-    ISkillsMoverProtocol,
 )
 
 __all__ = ["SkillsMover"]

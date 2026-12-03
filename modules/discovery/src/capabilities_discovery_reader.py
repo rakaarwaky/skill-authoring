@@ -5,28 +5,29 @@ The pack-walking helpers live in ``utility_skill_pack`` (shared kernel), so
 this file depends on contracts and the shared taxonomy only — never on a
 sibling capability.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
 
-from shared.src.common.taxonomy_common_vo import (
-    SkillContent,
-    sanitize_skill_name,
-)
-from shared.src.common.utility_common_skills import (
-    default_pack_root,
-    iter_skill_mds,
-)
-from shared.src.discovery.contract_discovery_protocol import (
+from discovery.src.contract_discovery_protocol import (
     ISkillsReaderProtocol,
 )
-from shared.src.discovery.taxonomy_discovery_request import (
+from discovery.src.taxonomy_discovery_request import (
     DiscoveryQuery,
     DiscoveryRoot,
 )
-from shared.src.storage.utility_skill_pack import (
+from discovery.src.utility_skill_pack import (
     parse_skill_frontmatter,
     read_skill_md,
+)
+from shared.src.taxonomy_common_vo import (
+    SkillContent,
+    sanitize_skill_name,
+)
+from shared.src.utility_common_skills import (
+    default_pack_root,
+    iter_skill_mds,
 )
 
 __all__ = ["SkillsPackReader"]
@@ -58,8 +59,7 @@ class SkillsPackReader(ISkillsReaderProtocol):
             (name_, md)
             for (name_, _desc), md in records
             if wanted in (name_, md.parent.name)
-            or wanted_plain
-            in (name_.replace("-", ""), md.parent.name.replace("-", ""))
+            or wanted_plain in (name_.replace("-", ""), md.parent.name.replace("-", ""))
         ]
         if len(exact) == 1:
             raw = read_skill_md(exact[0][1])
@@ -67,8 +67,7 @@ class SkillsPackReader(ISkillsReaderProtocol):
         prefixed = [
             md
             for (name_, _desc), md in records
-            if name_.startswith(wanted + "-")
-            or md.parent.name.startswith(wanted + "-")
+            if name_.startswith(wanted + "-") or md.parent.name.startswith(wanted + "-")
         ]
         if len(prefixed) == 1:
             raw = read_skill_md(prefixed[0])

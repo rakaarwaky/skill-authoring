@@ -18,28 +18,29 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from shared.src.common.taxonomy_common_error import (
+from maintenance.src.utility_lifecycle_support import archive_skill
+from shared.src.taxonomy_common_error import (
     MutationConflictError,
     SkillsUsageError,
 )
-from shared.src.common.taxonomy_common_vo import (
+from shared.src.taxonomy_common_vo import (
     MutationOutcome,
     MutationPlan,
     SkillName,
     SkillsRoot,
 )
-from shared.src.common.utility_common_skills import (
+from shared.src.utility_common_skills import (
     assert_within_root,
     default_pack_root,
     resolve_skill_dir,
 )
-from shared.src.maintenance.utility_lifecycle_support import archive_skill
-from shared.src.maintenance.utility_skills_mutation import archive_root
-from shared.src.storage.contract_storage_protocol import (
+from shared.src.utility_skills_mutation import archive_root
+from storage.src.contract_storage_protocol import (
     ISkillsArchiverProtocol,
 )
 
 __all__ = ["SkillsArchiver"]
+
 
 # ─── Block 1: Module Declaration ──────────────
 class SkillsArchiver(ISkillsArchiverProtocol):
