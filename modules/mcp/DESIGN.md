@@ -20,7 +20,7 @@ through the injected aggregate.
 **Entry points:** `SkillsMcpAdapter` (class, public) exposes every `sac`
 verb as an MCP tool, constructed with the composed `ISkillsAggregate`;
 `SkillsMcpAdapter.list_tools` returns MCP tool descriptors, one per `sac`
-verb (18 tools); `SkillsMcpAdapter.execute_tool` dispatches an MCP tool
+verb (15 tools); `SkillsMcpAdapter.execute_tool` dispatches an MCP tool
 call to the aggregate and returns an MCP result envelope (`ok`, `content`).
 
 **Visible states:** the surface itself is stateless; visible states come
@@ -35,9 +35,7 @@ reported an issue with `content` carrying the `SkillsResult` message.
 
 | Variant  | Detail                                                            |
 | -------- | ----------------------------------------------------------------- |
-| 18 tools | One MCP tool per `sac` verb (list, read, lint, catalog, discover, |
-|          | move, archive, create, status, usage, run, pause, resume, pin,    |
-|          | unpin, restore, prune)                      |
+| 15 tools | One MCP tool per `sac` verb (list, read, export, lint, catalog, discover, move, archive, create, status, usage, pin, unpin, restore, prune). The legacy `run`/`pause`/`resume` verbs were removed with the runner capability (2026-11-27). |
 |          | Token: `SkillsOp`                                                 |
 |          | Value: `ISkillsAggregate.execute`                                 |
 

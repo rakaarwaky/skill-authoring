@@ -1,22 +1,21 @@
-# BACKLOG — skills design shared
+# BACKLOG — skills shared
 
 FRD: none
 Architecture: [ARCHITECTURE.md](../../../../../ARCHITECTURE.md)
 State: root § State Definitions
 Health: root § State Definitions
-Last Updated: 2026-11-04
+Last Updated: 2026-12-05
 
 ## Progress Overview
 
-`skills/skill-authoring/skill-design/modules/shared` holds the
-skill-design shared kernel: taxonomy value objects, skill
-request/response envelopes, trace VOs, taxonomy constants, and
-trace-collection defaults. Both required doc files (DATA.md +
-BACKLOG.md) are present and current.
+`modules/shared` holds the skill-design shared kernel: pure-data value
+objects, taxonomy constants, and the skills error hierarchy. Both required
+doc files (DATA.md + BACKLOG.md) are present and current. The kernel holds
+no I/O and no state; every feature layer imports from it.
 
 ## Backlog Status
 
-### DT-SHARED-001: Skill value objects
+### DT-SHARED-001: Skill read-side value objects
 
 | Aspect      | Detail      |
 | ----------- | ----------- |
@@ -24,28 +23,13 @@ BACKLOG.md) are present and current.
 | Done        | Implemented |
 | In Progress | None        |
 | Risk        | None        |
-| Updated     | 2026-11-04  |
+| Updated     | 2026-12-05  |
 
-`SkillContent`, `SkillDescription`, `ErrorMessage`, `DiffLines`,
-`SkillsJsonPayload`, `SkillRecord` defined in `taxonomy_design_vo.py`;
-verified by shared tests at `767b18672a0c0abd92f7225f267478db8271c334`.
+`SkillContent`, `SkillDescription`, `SkillName`, `CategoryName`,
+`ErrorMessage`, `SkillsJsonPayload`, `SkillRecord`, `SkillsRoot` defined in
+`modules/shared/src/taxonomy_common_vo.py`.
 
-### DT-SHARED-002: Trace value objects
-
-| Aspect      | Detail      |
-| ----------- | ----------- |
-| State       | Done        |
-| Done        | Implemented |
-| In Progress | None        |
-| Risk        | None        |
-| Updated     | 2026-11-04  |
-
-`GrokHome`, `TraceRunDir`, `TraceRunName`, `TraceStateStatus`,
-`TraceSessionRecord`, `SkillUsageItem`, `PhraseRow`, `TraceDecision`,
-`ScanResult`, `TraceStateDispatchResult` defined in
-`taxonomy_design_vo.py`; verified by shared tests.
-
-### DT-SHARED-003: Skill request and response envelopes
+### DT-SHARED-002: Discovery / catalog value objects
 
 | Aspect      | Detail      |
 | ----------- | ----------- |
@@ -53,12 +37,23 @@ verified by shared tests at `767b18672a0c0abd92f7225f267478db8271c334`.
 | Done        | Implemented |
 | In Progress | None        |
 | Risk        | None        |
-| Updated     | 2026-11-04  |
+| Updated     | 2026-12-05  |
 
-`SkillQuery`, `SkillsRoot`, `SkillsOp`, `SkillsRequest`,
-`SkillsExitCode`, `SkillsResult` defined in
-`taxonomy_design_request.py` and `taxonomy_design_response.py`; verified
-by shared tests.
+`CatalogReport`, `CatalogCheckResult`, `BM25FHit`, `DiscoveryMatch`,
+`DiscoveryResult`, `_Row` defined in `modules/shared/src/taxonomy_common_vo.py`.
+
+### DT-SHARED-003: Mutation value objects
+
+| Aspect      | Detail      |
+| ----------- | ----------- |
+| State       | Done        |
+| Done        | Implemented |
+| In Progress | None        |
+| Risk        | None        |
+| Updated     | 2026-12-05  |
+
+`MutationStep`, `MutationPlan`, `MutationOutcome` defined in
+`modules/shared/src/taxonomy_common_vo.py`.
 
 ### DT-SHARED-004: Skill taxonomy constants
 
@@ -68,13 +63,15 @@ by shared tests.
 | Done        | Implemented |
 | In Progress | None        |
 | Risk        | None        |
-| Updated     | 2026-11-04  |
+| Updated     | 2026-12-05  |
 
-`NAME_RE`, `MAX_DESCRIPTION_LEN`, `IGNORED_CATEGORY_DIRS`,
-`ARCHIVE_DIRNAME`, `CATALOG_FILENAME` defined in
-`taxonomy_design_constant.py`; verified by shared tests.
+`NAME_MIN`, `NAME_MAX`, `NAME_RE`, `CATEGORY_DESCRIPTION_FILENAME`,
+`IGNORED_CATEGORY_DIRS`, `ARCHIVE_DIRNAME`, `CATALOG_FILENAME`,
+`DRIFT_WARNING`, `BM25F_SCORE_SCALE`, `ASSETS_MARKER_FILENAME`,
+`PACK_MARKER_FILENAME`, `EXIT_USAGE`, `EXIT_ISSUES_FOUND` defined in
+`modules/shared/src/taxonomy_common_constant.py`.
 
-### DT-SHARED-005: Trace collection defaults
+### DT-SHARED-005: Skill error hierarchy
 
 | Aspect      | Detail      |
 | ----------- | ----------- |
@@ -82,23 +79,36 @@ by shared tests.
 | Done        | Implemented |
 | In Progress | None        |
 | Risk        | None        |
-| Updated     | 2026-11-04  |
+| Updated     | 2026-12-05  |
 
-`TRACE_COLLECT_SINCE_LAST`, `TRACE_COLLECT_MIN_TURNS`,
-`TRACE_COLLECT_LIMIT_UNLIMITED`, `TRACE_COLLECT_WRITE_JSON_ALWAYS`,
-`TRACE_COLLECT_RUN_DIR_PATTERN` defined in
-`taxonomy_design_constant.py`; verified by shared tests.
+`SkillsError`, `SkillsUsageError`, `SkillNotFoundError`, `CategoryNameError`,
+`MutationConflictError`, `SkillsRootError` defined in
+`modules/shared/src/taxonomy_common_error.py`.
+
+#### Removed — DT-SHARED-006 (was: Trace value objects + trace-collection defaults)
+
+| Aspect      | Detail                                                |
+| ----------- | ----------------------------------------------------- |
+| State       | Removed (2026-11-27)                                  |
+| Removed     | The trace-pipeline VOs (`TraceRunDir`, `PhraseRow`,   |
+|             | `TraceDecision`, `ScanResult`, `SkillUsageItem`,      |
+|             | `TraceState*`, `GrokHome`) and the `TRACE_COLLECT_*`  |
+|             | scan defaults were dropped with the retired           |
+|             | observability module; they no longer exist in the     |
+|             | shared kernel.                                        |
+| In Progress | None                                                  |
+| Risk        | None                                                  |
+| Updated     | 2026-12-05                                            |
 
 ## Reference
 
 | Artifact     | Purpose                                    |
 | ------------ | ------------------------------------------ |
 | PRD          | Business goals and scope                   |
-| FRD          | Functional requirements                    |
 | Data         | Data requirements and shared value objects |
 | Roadmap      | Timeline, phasing, and dependencies        |
 | Architecture | System boundaries, tech stack, and infra   |
 
-Links: [PRD.md](../../../../../PRD.md), [FRD.md](FRD.md),
+Links: [PRD.md](../../../../../PRD.md),
 [DATA.md](DATA.md), [ROADMAP.md](../../../../../ROADMAP.md),
 [ARCHITECTURE.md](../../../../../ARCHITECTURE.md)
