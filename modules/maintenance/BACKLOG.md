@@ -4,7 +4,7 @@ FRD: [FRD.md](FRD.md)
 Architecture: [ARCHITECTURE.md](../../../../../ARCHITECTURE.md)
 State: root § State Definitions
 Health: root § State Definitions
-Last Updated: 2026-12-05
+Last Updated: 2026-12-06
 
 ## Progress Overview
 
@@ -73,11 +73,14 @@ archives — and implements `ISkillsPrunerProtocol`.
 |             | `STATUS` to the usage capability via                   |
 |             | `ISkillsUsageProtocol`; `scan_sessions`, `write_usage`, |
 |             | `fold_used_count_into_usage`, and `curated_report`     |
-|             | are implemented in `capabilities_skills_usage.py`.       |
+|             | are implemented in `capabilities_skills_usage.py`;     |
+|             | `STATUS` carries full `TelemetryRow` objects in        |
+|             | `MaintenanceResponse.records` and `usage.json` writers |
+|             | emit indent-2 JSON with a trailing newline.            |
 |             | Phrases/memory mining dropped with observability module |
 | In Progress | None                                                   |
 | Risk        | None                                                   |
-| Updated     | 2026-11-27                                             |
+| Updated     | 2026-12-06                                             |
 
 ## Reference
 
