@@ -5,10 +5,11 @@
 The skills CLI surface is a thin CLI adapter layer: it parses raw argv
 into a typed `SkillsRequest`, hands it to the aggregate's single
 `execute` entry point, and renders the `SkillsResult` as terminal text.
-Each of the 8 design-side verbs (list, read, lint, catalog, discover,
-move, archive, create) routes to its own handler. No surface module
-imports a capability module directly; the aggregate is injected by the
-composition root.
+The authoring-side verbs (list, read, export, lint, catalog, discover,
+move, archive, create) and the lifecycle verbs (status, usage, pin,
+unpin, restore, list-unmanaged, list-archived, prune) each route to
+their own handler. No surface module imports a capability module
+directly; the aggregate is injected by the composition root.
 
 ## Design Requirements
 

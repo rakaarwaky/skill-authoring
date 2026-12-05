@@ -26,23 +26,23 @@ Skill Authoring is the skill-authoring skill that keeps the skill tree clean, co
 |---------|---------|
 | `sac list` | List all skills in the pack |
 | `sac read <name>` | Print a skill's `SKILL.md` |
-| `sac export <namaskill>` | Export skill folder into a single Markdown document |
-| `sac lint [--category NAME]` | Lint scan all skills, optionally filter by category |
+| `sac export <name>` | Export skill folder into a single Markdown document |
+| `sac lint [--category NAME] [--path PATH]` | Lint scan all skills, optionally filter by category or audit a pack at `PATH` |
 | `sac catalog [--build] [--read] [--check]` | Build and/or read `catalog.json`; `--check` verifies drift |
-| `sac discover <query>` | Search the catalog |
+| `sac discover <query> [--limit N]` | Search the catalog |
 
 ### Observation
 
 | Command | Purpose |
 |---------|---------|
-| `sac usage` | Scan sessions and fold usage analytics into the pack usage.json; no separate scan capability |
+| `sac usage` | Scan sessions and fold usage analytics into the pack `usage.json` |
 
 ### Mutations
 
 | Command | Purpose |
 |---------|---------|
 | `sac move <name> <category> [--apply]` | Move a skill to a category (dry-run by default) |
-| `sac archive <name> [--apply]` | Archive a skill into `_archive/` (dry-run by default) |
+| `sac archive <name> [--apply]` | Archive a skill into `~/.agents/skills/.archive/` (dry-run by default) |
 
 ### Create
 

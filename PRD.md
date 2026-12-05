@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Skill Authoring is the skill-authoring skill that keeps the skill tree clean, correct, and consolidated. It reads agent `SKILL.md` skill directories and runs one of three modes per invocation: `--create` builds a publishable `SKILL.md` plus its `references/` from a described job, `--improve` audits an existing skill against the shared lint standard and applies the repair edit recipe, and `--prune` collapses duplicate or same-purpose skills into one folder and archives the dropped duplicates. Every fact in a skill lives once, in a single authoritative home; every flag and mode term stays in lockstep across `SKILL.md` and its reference files. The skill exists so that AI coding agents (GrokBuild via Orca, Hermes, and others) always work from skill bodies that invoke correctly, carry no dangling refs, and contain no overlapping folders.
+Skill Authoring is the skill-authoring tool that keeps the skill tree clean, correct, and consolidated. It reads agent `SKILL.md` skill directories and runs one of three modes per invocation: `--create` builds a publishable `SKILL.md` plus its `references/` from a described job, `--improve` audits an existing skill against the shared lint standard and applies the repair edit recipe, and `--prune` collapses duplicate or same-purpose skills into one folder and archives the dropped duplicates. Every fact in a skill lives once, in a single authoritative home; every flag and mode term stays in lockstep across `SKILL.md` and its reference files. The tool exists so that AI coding agents (GrokBuild via Orca, Hermes, and others) always work from skill bodies that invoke correctly, carry no dangling refs, and contain no overlapping folders.
 
 ## Goals
 
@@ -21,12 +21,12 @@ Skill Authoring is the skill-authoring skill that keeps the skill tree clean, co
 
 Persona priority: **Skill Maintainer agent** first (bulk consolidation, prune, catalog rebuild), then **Skill Author agent** (single-skill create/improve). The CLI default flows are optimized for the Maintainer.
 
-| Persona     | Need                                           | Current Pain                                      | Desired Outcome                           |
-|-------------|------------------------------------------------|---------------------------------------------------|-------------------------------------------|
+| Persona | Need | Current Pain | Desired Outcome |
+|---------|------|--------------|-----------------|
 | Skill maintainer agent (primary) | Bulk consolidate overlapping skill folders, prune duplicates, keep the catalog drift-free | Duplicate folders with same purpose/tooling; manual catalog rebuilds | One `sac discover` + `sac move`/`sac archive` + `sac catalog` flow |
-| Skill author| Publish a new skill body that follows the lint standard | Writing frontmatter keys by hand, missing keys | One `SKILL.md` + `references/` that passes `sac lint` |
-| Skill owner | Repair an existing skill after a lint audit   | Hunting dangling refs and shape drift by hand     | A single `sac improve` run fixes all |
-| Pack maintainer | Consolidate overlapping skill folders      | Duplicate folders with same purpose/tooling       | One folder, duplicates archived to `_archive/` |
+| Skill author | Publish a new skill body that follows the lint standard | Writing frontmatter keys by hand, missing keys | One `SKILL.md` + `references/` that passes `sac lint` |
+| Skill owner | Repair an existing skill after a lint audit | Hunting dangling refs and shape drift by hand | A single `sac improve` run fixes all |
+| Pack maintainer | Consolidate overlapping skill folders | Duplicate folders with same purpose/tooling | One folder, duplicates archived to `.archive/` |
 
 ## Scope
 
@@ -35,7 +35,7 @@ Persona priority: **Skill Maintainer agent** first (bulk consolidation, prune, c
 - The three invocation modes `--create`, `--improve`, `--prune`.
 - Mandatory frontmatter keys `name`, `description`, `when-to-use`, `argument-hint`.
 - Reference files under `references/` and optional `scripts/<file>`.
-- The safety model: `--dry-run` report-only, destructive actions to `_archive/`.
+- The safety model: `--dry-run` report-only, destructive actions to `.archive/`.
 
 ### Out of Scope
 
@@ -48,6 +48,7 @@ Persona priority: **Skill Maintainer agent** first (bulk consolidation, prune, c
 ## Project Requirements
 
 ### PR-SKILLDESIGN-001: cli
+
 <!-- Tier P0: entry -001 is always P0. -->
 
 #### User Stories
@@ -58,16 +59,17 @@ Persona priority: **Skill Maintainer agent** first (bulk consolidation, prune, c
 
 #### Proposed Solution
 
-The `--create` path copies `template/skill.md` (registered in `template/template.md`), fills the four mandatory frontmatter keys, writes the body, and creates each reference file from its canonical template. A completion grep on frontmatter plus `sac lint` confirms publication readiness.
+The `--create` path copies the canonical `SKILL.md` template, fills the four mandatory frontmatter keys (`name`, `description`, `when-to-use`, `argument-hint`), writes the body, and creates each reference file from its canonical template. A completion grep on frontmatter plus `sac lint` confirms publication readiness.
 
 #### Main User Flow
 
-1. User invokes `--create <skills path> [--dry-run]`.
-2. Skill-design reads `template/template.md` and `template/skill.md`.
+1. User invokes `sac create skill <name> [--category CAT] [--description DESC] [--apply]`.
+2. The tool reads the canonical templates.
 3. It writes the new `SKILL.md` + `references/` under `<category>/<skill>/`.
 4. It runs `sac lint` on the new folder and reports pass/fail.
 
 ### PR-SKILLDESIGN-002: design
+
 <!-- Tier P1: the first P1 entry. -->
 
 #### User Stories
@@ -78,16 +80,17 @@ The `--create` path copies `template/skill.md` (registered in `template/template
 
 #### Proposed Solution
 
-`--improve` runs the full audit-then-improve sequence against `references/improve/step-4-validator-catalog.md`: checks structure, naming, frontmatter, and dangling refs to the lint standard, then applies the edit recipe. Every flagged issue is fixed; a snapshot SHA is recorded in the commit message for rollback.
+`--improve` runs the full audit-then-repair sequence: checks structure, naming, frontmatter, and dangling refs against the 16-rule validator, then applies the edit recipe. Every flagged issue is fixed; the result is a `LintReport` carrying both issues and weed lines.
 
 #### Main User Flow
 
-1. User invokes `--improve <skills path> [--dry-run]`.
-2. Skill-design audits the skill against the validator rule catalog.
-3. It applies every fix and records the snapshot SHA.
-4. It re-runs `sac lint` and reports the result.
+1. User invokes `sac lint [--category NAME] [--path PATH]`.
+2. The tool audits the skill against the 16-rule validator catalog.
+3. It applies every fix and returns a `LintReport`.
+4. It re-runs `sac lint` and reports the result (exit 0 clean, exit 1 issues found).
 
 ### PR-SKILLDESIGN-003: discovery
+
 <!-- Tier P2: the first P2 entry. -->
 
 #### User Stories
@@ -98,16 +101,17 @@ The `--create` path copies `template/skill.md` (registered in `template/template
 
 #### Proposed Solution
 
-`--prune` reads every skill's `description:` and `body`, merges skills that duplicate, share a bounded purpose, or share tooling into one consolidated folder, and archives the dropped duplicates into `_archive/` first (permanent delete only with `--hard-delete`).
+The discovery feature reads every skill's `description:` and `body`, merges skills that duplicate, share a bounded purpose, or share tooling into one consolidated folder, and archives the dropped duplicates into `.archive/` first. The read-side capabilities (list, read, catalog, discover) answer questions about the skill pack without mutating the tree.
 
 #### Main User Flow
 
-1. User invokes `--prune <category or whole tree> [--dry-run]`.
-2. Skill-design reads every `SKILL.md` description and body.
-3. It identifies overlap and consolidates into one folder.
-4. Dropped duplicates move to `_archive/`; the report lists every merge.
+1. User invokes `sac discover <query> [--limit N]`.
+2. The tool ranks catalog rows using BM25F field-weighted ranking.
+3. On a missing, corrupt, or empty catalog it falls back to a read-only tree scan.
+4. The report lists every match; duplicates are archived via `sac archive <name> [--apply]`.
 
 ### PR-SKILLDESIGN-004: maintenance
+
 <!-- Tier P2: maintenance entry. -->
 
 #### User Stories
@@ -118,15 +122,17 @@ The `--create` path copies `template/skill.md` (registered in `template/template
 
 #### Proposed Solution
 
-The prune capability archives idle skills past `archive_after_days` and purges archived skills past `archive_ttl_days` in one command. The maintenance feature implements `ISkillsMaintenanceAggregate` and wires it into `root_maintenance_container.py`.
+The prune capability archives idle skills past a configurable days threshold (default 30) and purges archived skills past a configurable archive TTL (default 60) in one command. Pinned skills and cron-referenced skills are never archived. The maintenance feature implements `ISkillsMaintenanceAggregate` and wires it into the composition root.
 
 #### Main User Flow
 
-1. User invokes `--maintenance prune [--days N]`.
-2. Skill-design reads each skill's sidecar record and compares last activity.
-3. It archives idle skills and reports pruned/kept lists.
+1. User invokes `sac prune [--days N] [--purge-days N] [--apply]`.
+2. The tool reads each skill's sidecar record and compares last activity.
+3. It archives idle skills and purges old archives; reports pruned/kept lists.
+4. `sac status` shows per-skill lifecycle states (active, stale, archived).
 
 ### PR-SKILLDESIGN-005: mcp
+
 <!-- Tier P2: mcp entry. -->
 
 #### User Stories
@@ -137,15 +143,16 @@ The prune capability archives idle skills past `archive_after_days` and purges a
 
 #### Proposed Solution
 
-The mcp surface exposes `surface_mcp_command.py` as the command router over the Model Context Protocol. The mcp feature carries DESIGN.md and BACKLOG.md and implements `ISkillsMcpSurface`.
+The mcp surface exposes 15 MCP tools, one per `sac` verb, with 1:1 CLI equivalence. Each tool delegates to the aggregate's single `execute` entry point — the same path the CLI surface uses. No surface module imports a capability module directly; the aggregate is injected by the composition root.
 
 #### Main User Flow
 
 1. Client sends an MCP tool call naming a skill op.
-2. The surface router dispatches to the matching aggregate capability.
-3. The result returns to the client over MCP.
+2. The surface router maps the tool name to its `SkillsOp` and dispatches to the aggregate.
+3. The result returns to the client over MCP as a stable envelope (`ok`, `content`).
 
 ### PR-SKILLDESIGN-006: storage
+
 <!-- Tier P2: storage entry. -->
 
 #### User Stories
@@ -156,19 +163,19 @@ The mcp surface exposes `surface_mcp_command.py` as the command router over the 
 
 #### Proposed Solution
 
-The storage feature implements archiver, restore, and exporter capabilities behind `ISkillsStorageAggregate`, wired into `root_storage_container.py`. Each capability carries an FRD.md and BACKLOG.md.
+The storage feature implements archiver, restore, and exporter capabilities behind `ISkillsStorageAggregate`, wired into the composition root. Archive moves a live skill to `~/.agents/skills/.archive/<category>/<skill>/`. Restore moves it back. Export concatenates the skill's key files into a single Markdown document at `~/.agents/skills/.export/<skill-name>.md`.
 
 #### Main User Flow
 
-1. User invokes `--storage archive <skill>`.
-2. Skill-design moves the skill to the archive tree with a manifest record.
+1. User invokes `sac archive <skill> [--apply]`.
+2. The tool moves the skill to the archive tree with a manifest record.
 3. It verifies blob digests and reports success.
+4. `sac restore <skill>` moves the skill back to its live category.
 
 ## Reference
 
-| Artifact     | Purpose                                          | Link |
-|--------------|--------------------------------------------------|------|
-| PRD          | Business goals and scope                         | [PRD.md](PRD.md) |
-| Backlog      | What is true now, with evidence                  | [BACKLOG.md](BACKLOG.md) |
-| Roadmap      | Timeline, phasing, and dependencies              | [ROADMAP.md](ROADMAP.md) |
-| Architecture | System boundaries, tech stack, and infra         | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Artifact | Purpose | Link |
+|----------|---------|------|
+| PRD | Business goals and scope | [PRD.md](PRD.md) |
+| Roadmap | Timeline, phasing, and dependencies | [ROADMAP.md](ROADMAP.md) |
+| Architecture | System boundaries, tech stack, and infra | [ARCHITECTURE.md](ARCHITECTURE.md) |

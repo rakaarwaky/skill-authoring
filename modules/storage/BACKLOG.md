@@ -52,7 +52,7 @@ root.
 | Updated     | 2026-11-16  |
 
 `SkillsExporter` implements export; skill folder is concatenated into a
-single Markdown file at `.export/<namaskill>.md`.
+single Markdown file at `.export/<skill-name>.md`.
 
 ## Reference
 
