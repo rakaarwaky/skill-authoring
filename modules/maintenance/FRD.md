@@ -197,10 +197,12 @@ memory mining are out of scope (removed with the retired observability module).
 #### Business Logic
 
 - On `USAGE`, the agent shall call `scan_sessions` (30-day window), then
-  `write_usage` + `fold_used_count_into_usage`, returning `CLEAN`.
+  `write_usage` + `fold_used_count_into_usage` (emitting indent-2 `usage.json`
+  with a trailing newline), returning `CLEAN`.
 - On `USAGE` with `verb=seed`, the agent shall call `seed_record_if_missing`.
 - On `USAGE` with `verb=reanchor`, the agent shall call `reanchor_clock`.
-- On `STATUS`, the agent shall call `curated_report` and return the rows.
+- On `STATUS`, the agent shall call `curated_report` and return full
+  `TelemetryRow` objects in `MaintenanceResponse.records`.
 - A `SkillsError` raised by the usage capability shall be caught by the
   agent and mapped to a response carrying the error's exit code and message.
 
