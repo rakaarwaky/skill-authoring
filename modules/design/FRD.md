@@ -13,7 +13,7 @@
 The **design** feature sits in the agent layer and is called by the surface CLI,
 MCP surface, and root CLI through the `ISkillsDesignAggregate` contract. It
 sequences two capabilities — `SkillsCreator` (creates skills and categories)
-and `SkillsLinter` (runs the 13-rule validator plus the weed report) — and
+and `SkillsLinter` (runs the 16-rule validator plus the weed report) — and
 exposes them through a single `execute` entry point that translates a
 `SkillsRequest` into the matching capability call and back into a
 `SkillsResult`. The agent performs no filesystem I/O; every write and every
@@ -98,7 +98,7 @@ as `kind=skill`.
 ### FR-DESIGN-002: Linter
 
 **Description:** `SkillsLinter` shall implement `ISkillsLinterProtocol` and
-expose `lint`, running the combined 13-rule validator plus weed report in one
+expose `lint`, running the combined 16-rule validator plus weed report in one
 pass, and the design agent routes the `lint` `SkillsOp` to it through
 `execute`.
 
